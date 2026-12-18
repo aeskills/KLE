@@ -1,11 +1,11 @@
 /**
  * Welcome Screen YouTube Promotion Pop-up for "Create Joy Happiness" (@createjoyhappiness).
- * Displays on every page load/reload (for both new and returning visitors).
- * Users can open the YouTube channel, click "Continue to Portal", press Escape,
- * or click anywhere outside the pop-up card to reach the portal home page.
+ * Styled in KLE Society's Royal Maroon, Vibrant Saffron, Karnataka Gold & Warm Alabaster
+ * look and feel, matching the exact copy and card format.
+ * Displays on every page load/reload; clicking anywhere outside the pop-up card,
+ * clicking "Continue to Portal", clicking X, or pressing Escape dismisses it cleanly.
  */
 import { ICONS, escapeHtml } from './icons.js';
-import { renderChip } from './Chip.js';
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -21,7 +21,16 @@ export function showWelcomePromo(config, { onDismiss } = {}) {
   const previousActive = document.activeElement;
 
   const chipsHtml = (promo.highlights || [])
-    .map((item) => renderChip({ text: item, variant: 'feature-gold', icon: ICONS.check }))
+    .map((item) => {
+      const icon = typeof item === 'object' ? item.icon : '';
+      const label = typeof item === 'object' ? item.label : item;
+      return `
+        <span class="welcome-promo__chip">
+          ${icon ? `<span class="welcome-promo__chip-emoji" aria-hidden="true">${escapeHtml(icon)}</span>` : ''}
+          <span>${escapeHtml(label)}</span>
+        </span>
+      `;
+    })
     .join('');
 
   const overlay = document.createElement('div');
@@ -35,26 +44,35 @@ export function showWelcomePromo(config, { onDismiss } = {}) {
       aria-labelledby="welcome-promo-heading"
       aria-describedby="welcome-promo-desc"
     >
-      <div class="tricolour-bar welcome-promo__ribbon" aria-hidden="true"></div>
+      <div class="welcome-promo__banner">
+        <div class="welcome-promo__banner-top">
+          <span class="welcome-promo__live-pill">
+            <span class="welcome-promo__live-dot" aria-hidden="true"></span>
+            <span>${escapeHtml(promo.badge)}</span>
+          </span>
 
-      <button
-        type="button"
-        class="welcome-promo__close"
-        data-promo-dismiss
-        aria-label="Close promotion and continue to portal"
-      >
-        ${ICONS.close}
-      </button>
-
-      <div class="welcome-promo__content">
-        <div class="welcome-promo__yt-badge">
-          <span class="welcome-promo__yt-icon" aria-hidden="true">${ICONS.youtubePlay}</span>
-          <div class="welcome-promo__yt-meta">
-            <span class="welcome-promo__eyebrow">${escapeHtml(promo.badge)}</span>
-            <span class="welcome-promo__handle">${escapeHtml(promo.channelName)} &bull; ${escapeHtml(promo.channelHandle)}</span>
-          </div>
+          <button
+            type="button"
+            class="welcome-promo__close"
+            data-promo-dismiss
+            aria-label="Close promotion and continue to portal"
+          >
+            ${ICONS.close}
+          </button>
         </div>
 
+        <div class="welcome-promo__channel-row">
+          <span class="welcome-promo__yt-tile" aria-hidden="true">
+            ${ICONS.play}
+          </span>
+          <div class="welcome-promo__channel-info">
+            <p class="welcome-promo__channel-name">${escapeHtml(promo.channelName)}</p>
+            <p class="welcome-promo__channel-handle">${escapeHtml(promo.channelHandle)}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="welcome-promo__body">
         <h2 id="welcome-promo-heading" class="welcome-promo__title">
           ${escapeHtml(promo.headline)}
         </h2>
@@ -67,30 +85,26 @@ export function showWelcomePromo(config, { onDismiss } = {}) {
           ${chipsHtml}
         </div>
 
-        <div class="welcome-promo__actions">
-          <a
-            href="${escapeHtml(promo.channelUrl)}"
-            class="btn btn--youtube-solid"
-            target="_blank"
-            rel="noopener noreferrer"
-            data-promo-subscribe
-          >
-            ${ICONS.youtubePlay}
-            <span>${escapeHtml(promo.primaryCtaLabel)}</span>
-            ${ICONS.arrowUpRight}
-          </a>
+        <a
+          href="${escapeHtml(promo.channelUrl)}"
+          class="welcome-promo__cta"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-promo-subscribe
+        >
+          <span class="welcome-promo__cta-play" aria-hidden="true">${ICONS.play}</span>
+          <span>${escapeHtml(promo.primaryCtaLabel)}</span>
+          ${ICONS.arrowUpRight}
+        </a>
 
-          <button
-            type="button"
-            class="btn btn--navy"
-            data-promo-dismiss
-          >
-            <span>${escapeHtml(promo.continueCtaLabel)}</span>
-            ${ICONS.arrowRight}
-          </button>
-        </div>
-
-        <p class="welcome-promo__hint">${escapeHtml(promo.dismissHint)}</p>
+        <button
+          type="button"
+          class="welcome-promo__continue"
+          data-promo-dismiss
+        >
+          <span>${escapeHtml(promo.continueCtaLabel)}</span>
+          <span aria-hidden="true">&rarr;</span>
+        </button>
       </div>
     </div>
   `;

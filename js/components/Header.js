@@ -21,8 +21,7 @@ export function renderHeader(config, activeRoute) {
     : '';
 
   const tooltipCfg = config.header.youtubeTooltip || {
-    eyebrow: 'Create Joy Happiness',
-    message: 'Follow the channel and use Adobe Express independently.',
+    message: 'Subscribe on YouTube to explore Adobe Express independently.',
     durationMs: 4000
   };
 
@@ -52,6 +51,7 @@ export function renderHeader(config, activeRoute) {
             <a
               href="${escapeHtml(config.header.youtubeChannelUrl)}"
               class="btn btn--youtube"
+              data-yt-btn
               target="_blank"
               rel="noopener noreferrer"
               aria-describedby="yt-channel-tooltip"
@@ -70,11 +70,10 @@ export function renderHeader(config, activeRoute) {
             >
               <span class="yt-tooltip__arrow" aria-hidden="true"></span>
               <div class="yt-tooltip__body">
-                <span class="yt-tooltip__icon" aria-hidden="true">${ICONS.youtubePlay}</span>
-                <div class="yt-tooltip__copy">
-                  <strong class="yt-tooltip__eyebrow">${escapeHtml(tooltipCfg.eyebrow)}</strong>
-                  <p class="yt-tooltip__text">${escapeHtml(tooltipCfg.message)}</p>
-                </div>
+                <span class="yt-tooltip__dot-wrap" aria-hidden="true">
+                  <span class="yt-tooltip__dot"></span>
+                </span>
+                <p class="yt-tooltip__text">${escapeHtml(tooltipCfg.message)}</p>
                 <button
                   type="button"
                   class="yt-tooltip__close"
@@ -106,6 +105,8 @@ export function hideYoutubeTooltip() {
     tooltipTimerId = null;
   }
   const tooltip = document.querySelector('[data-yt-tooltip]');
+  const btn = document.querySelector('[data-yt-btn]');
+  if (btn) btn.classList.remove('is-highlighted');
   if (!tooltip) return;
   tooltip.classList.remove('is-visible', 'is-timed');
   tooltip.setAttribute('aria-hidden', 'true');
@@ -113,6 +114,7 @@ export function hideYoutubeTooltip() {
 
 export function showYoutubeTooltip(durationMs = 4000) {
   const tooltip = document.querySelector('[data-yt-tooltip]');
+  const btn = document.querySelector('[data-yt-btn]');
   const fill = document.querySelector('[data-yt-timeline]');
   const closeBtn = document.querySelector('[data-yt-tooltip-close]');
   if (!tooltip) return;
@@ -122,13 +124,13 @@ export function showYoutubeTooltip(durationMs = 4000) {
   const ms = Number(durationMs) || 4000;
   tooltip.style.setProperty('--yt-tooltip-duration', `${ms}ms`);
 
-  // Force animation restart cleanly
   if (fill) {
     fill.style.animation = 'none';
     void fill.offsetWidth;
     fill.style.animation = '';
   }
 
+  if (btn) btn.classList.add('is-highlighted');
   tooltip.classList.add('is-visible', 'is-timed');
   tooltip.setAttribute('aria-hidden', 'false');
 

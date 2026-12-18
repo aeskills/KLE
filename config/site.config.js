@@ -47,8 +47,7 @@ export const SITE_CONFIG = {
     youtubeChannelHandle: '@createjoyhappiness',
     youtubeChannelUrl: 'https://www.youtube.com/@createjoyhappiness',
     youtubeTooltip: {
-      eyebrow: 'Create Joy Happiness',
-      message: 'Follow the channel and use Adobe Express independently.',
+      message: 'Subscribe on YouTube to explore Adobe Express independently.',
       durationMs: 4000
     },
     audienceToggle: [
@@ -60,21 +59,20 @@ export const SITE_CONFIG = {
   // Welcome Screen YouTube Promotion Pop-up (shown on every load / reload)
   welcomePromo: {
     enabled: true,
-    badge: 'OFFICIAL YOUTUBE LEARNING CHANNEL',
+    badge: 'YOUTUBE CHANNEL',
     channelName: 'Create Joy Happiness',
     channelHandle: '@createjoyhappiness',
     channelUrl: 'https://www.youtube.com/@createjoyhappiness',
-    headline: 'Learn & Create with Create Joy Happiness',
+    headline: 'Explore Adobe Express Independently!',
     description:
-      'Subscribe to the Create Joy Happiness YouTube channel for guided Adobe Express tutorials, AI creativity walkthroughs, and classroom project ideas — follow the channel and use Adobe Express independently.',
+      'Subscribe to our YouTube channel for Adobe Express tutorials, AI design tips, and live learning sessions for students & teachers.',
     highlights: [
-      'Step-by-Step Video Guides',
-      'Use Adobe Express Independently',
-      'For KLE Students & Educators'
+      { icon: '🎬', label: 'Quick Tutorials' },
+      { icon: '✨', label: 'AI Creativity Tips' },
+      { icon: '📡', label: 'Live Sessions' }
     ],
-    primaryCtaLabel: 'Follow Create Joy Happiness',
-    continueCtaLabel: 'Continue to Portal',
-    dismissHint: 'Click anywhere outside this pop-up to continue to the portal'
+    primaryCtaLabel: 'Subscribe on YouTube',
+    continueCtaLabel: 'Continue to Portal'
   },
 
   // External & Resource Links

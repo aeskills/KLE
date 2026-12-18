@@ -290,23 +290,28 @@ img {
   }
 
   .yt-tooltip {
-    right: auto;
     left: 0;
-    width: min(310px, calc(100vw - 2rem));
+    transform: translateY(-6px) scale(0.98);
+    width: min(316px, calc(100vw - 2rem));
+  }
+
+  .yt-tooltip.is-visible,
+  .site-header__yt-wrap:hover .yt-tooltip,
+  .site-header__yt-wrap:focus-within .yt-tooltip {
+    transform: translateY(0) scale(1);
   }
 
   .yt-tooltip__arrow {
-    right: auto;
-    left: 48px;
+    left: 56px;
+    margin-left: 0;
   }
 
-  .welcome-promo__actions {
-    flex-direction: column;
+  .welcome-promo__banner {
+    padding: 1.15rem 1.2rem 1.35rem;
   }
 
-  .welcome-promo__actions .btn {
-    width: 100%;
-    flex: none;
+  .welcome-promo__body {
+    padding: 1.35rem 1.2rem 1.35rem;
   }
 
   .btn--youtube {
