@@ -1,5 +1,6 @@
 /**
  * Welcome Screen YouTube Promotion Pop-up for "Create Joy Happiness" (@createjoyhappiness).
+ * Displays on every page load/reload (for both new and returning visitors).
  * Users can open the YouTube channel, click "Continue to Portal", press Escape,
  * or click anywhere outside the pop-up card to reach the portal home page.
  */
@@ -9,25 +10,9 @@ import { renderChip } from './Chip.js';
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-function hasSeenPromo(storageKey) {
-  try {
-    return window.sessionStorage.getItem(storageKey) === '1';
-  } catch {
-    return false;
-  }
-}
-
-function markPromoSeen(storageKey) {
-  try {
-    window.sessionStorage.setItem(storageKey, '1');
-  } catch {
-    // Ignore storage restriction
-  }
-}
-
 export function showWelcomePromo(config, { onDismiss } = {}) {
   const promo = config.welcomePromo;
-  if (!promo || !promo.enabled || hasSeenPromo(promo.storageKey)) {
+  if (!promo || !promo.enabled) {
     if (typeof onDismiss === 'function') onDismiss();
     return false;
   }
@@ -116,7 +101,6 @@ export function showWelcomePromo(config, { onDismiss } = {}) {
   const dismiss = () => {
     if (closed) return;
     closed = true;
-    markPromoSeen(promo.storageKey);
     document.removeEventListener('keydown', handleKeyDown);
     document.body.classList.remove('modal-open');
 

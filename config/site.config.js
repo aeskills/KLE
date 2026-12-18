@@ -57,10 +57,9 @@ export const SITE_CONFIG = {
     ]
   },
 
-  // Welcome Screen YouTube Promotion Pop-up
+  // Welcome Screen YouTube Promotion Pop-up (shown on every load / reload)
   welcomePromo: {
     enabled: true,
-    storageKey: 'kle_welcome_yt_promo_seen_v1',
     badge: 'OFFICIAL YOUTUBE LEARNING CHANNEL',
     channelName: 'Create Joy Happiness',
     channelHandle: '@createjoyhappiness',
