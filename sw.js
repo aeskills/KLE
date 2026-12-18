@@ -3,7 +3,7 @@
  * Caches app shell assets only. Never caches submission requests or third-party API calls.
  */
 
-const CACHE_NAME = 'kle-adobe-express-shell-v2';
+const CACHE_NAME = 'kle-adobe-express-shell-v3';
 
 const APP_SHELL_ASSETS = [
   './',
@@ -34,6 +34,7 @@ const APP_SHELL_ASSETS = [
   './js/components/AppDownload.js',
   './js/components/Footer.js',
   './js/components/Skeleton.js',
+  './js/components/WelcomePromo.js',
   './js/services/submissionService.js',
   './js/services/adapters/mockAdapter.js',
   './js/services/adapters/appsScriptAdapter.js',

@@ -43,12 +43,39 @@ export const SITE_CONFIG = {
   // Header Configuration
   header: {
     youtubeButtonLabel: 'YouTube Tutorials',
-    // TODO: Replace with official KLE Adobe Express YouTube channel or playlist URL
-    youtubeChannelUrl: 'https://www.youtube.com/',
+    youtubeChannelName: 'Create Joy Happiness',
+    youtubeChannelHandle: '@createjoyhappiness',
+    youtubeChannelUrl: 'https://www.youtube.com/@createjoyhappiness',
+    youtubeTooltip: {
+      eyebrow: 'Create Joy Happiness',
+      message: 'Follow the channel and use Adobe Express independently.',
+      durationMs: 4000
+    },
     audienceToggle: [
       { id: 'student', label: 'Student', route: '#/student' },
       { id: 'educator', label: 'Educator', route: '#/educator' }
     ]
+  },
+
+  // Welcome Screen YouTube Promotion Pop-up
+  welcomePromo: {
+    enabled: true,
+    storageKey: 'kle_welcome_yt_promo_seen_v1',
+    badge: 'OFFICIAL YOUTUBE LEARNING CHANNEL',
+    channelName: 'Create Joy Happiness',
+    channelHandle: '@createjoyhappiness',
+    channelUrl: 'https://www.youtube.com/@createjoyhappiness',
+    headline: 'Learn & Create with Create Joy Happiness',
+    description:
+      'Subscribe to the Create Joy Happiness YouTube channel for guided Adobe Express tutorials, AI creativity walkthroughs, and classroom project ideas — follow the channel and use Adobe Express independently.',
+    highlights: [
+      'Step-by-Step Video Guides',
+      'Use Adobe Express Independently',
+      'For KLE Students & Educators'
+    ],
+    primaryCtaLabel: 'Follow Create Joy Happiness',
+    continueCtaLabel: 'Continue to Portal',
+    dismissHint: 'Click anywhere outside this pop-up to continue to the portal'
   },
 
   // External & Resource Links

@@ -3,9 +3,10 @@
  */
 import { SITE_CONFIG } from '../config/site.config.js';
 import { createRouter } from './router.js';
-import { renderHeader } from './components/Header.js';
+import { renderHeader, showYoutubeTooltip } from './components/Header.js';
 import { renderFooter } from './components/Footer.js';
 import { hideAppLoader } from './components/Skeleton.js';
+import { showWelcomePromo } from './components/WelcomePromo.js';
 import { renderStudentView } from './views/student.js';
 import { renderEducatorView } from './views/educator.js';
 import { renderNotFoundView } from './views/notFound.js';
@@ -50,7 +51,11 @@ function initOptionalAnalytics(measurementId) {
 
 function registerServiceWorker() {
   if (!('serviceWorker' in navigator)) return;
-  if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+  if (
+    window.location.protocol !== 'https:' &&
+    window.location.hostname !== 'localhost' &&
+    window.location.hostname !== '127.0.0.1'
+  ) {
     return;
   }
 
@@ -94,9 +99,21 @@ async function bootstrap() {
   await router.start();
   registerServiceWorker();
 
-  // Brief settle frame before revealing the rendered workspace
+  const tooltipDuration = Number(SITE_CONFIG.header.youtubeTooltip?.durationMs) || 4000;
+
+  // Reveal portal, then present the Welcome YouTube Promotion; once user continues
+  // (or clicks anywhere outside), trigger the 4-second navbar YouTube timeline tooltip.
   window.requestAnimationFrame(() => {
     hideAppLoader();
+    window.setTimeout(() => {
+      showWelcomePromo(SITE_CONFIG, {
+        onDismiss: () => {
+          window.setTimeout(() => {
+            showYoutubeTooltip(tooltipDuration);
+          }, 180);
+        }
+      });
+    }, 260);
   });
 }
 
