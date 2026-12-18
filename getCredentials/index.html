@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Get Credentials | KLE X Adobe Express for Education</title>
+  <meta name="description" content="Dedicated Student and Teacher Adobe Express Credentials Portal for Karnatak Lingayat Education Society (KLE) schools." />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#7C192E" />
+  <meta name="color-scheme" content="light" />
+
+  <!-- Favicons -->
+  <link rel="icon" type="image/svg+xml" href="../assets/img/emblem.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="../assets/img/favicon-16x16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="../assets/img/apple-touch-icon.png" />
+
+  <!-- Google Fonts: Fraunces + Outfit (matching KLE portal) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Shared KLE Styles + Credentials Styles -->
+  <link rel="stylesheet" href="../css/theme.css" />
+  <link rel="stylesheet" href="../css/components.css" />
+  <link rel="stylesheet" href="../css/app.css" />
+  <link rel="stylesheet" href="../css/credentials.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Non-navigable KLE Header: Brand (left) + YouTube Tutorials Button & 4s Tooltip (extreme right) -->
+    <div id="cred-header-root"></div>
+
+    <main id="cred-main" class="cred-main" tabindex="-1">
+      <div class="cred-container" id="cred-app-root">
+        <div class="card cred-card" aria-busy="true">
+          <div class="skeleton-block" style="height: 48px;"></div>
+          <div class="skeleton-block" style="height: 48px;"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- KLE Footer -->
+    <div id="cred-footer-root"></div>
+  </div>
+
+  <div id="toast-root" class="toast-region" aria-live="polite" aria-atomic="false"></div>
+
+  <script type="module" src="../js/credentials.js"></script>
+</body>
+</html>

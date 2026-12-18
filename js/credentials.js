@@ -1,6 +1,6 @@
 /**
  * KLE X Adobe Express for Education — Dedicated Student & Teacher Credentials Portal
- * Non-navigable page (no back link or audience switcher) styled in KLE's heritage palette.
+ * Hosted at /getCredentials/ — Non-navigable page styled in KLE's heritage palette.
  */
 import { SITE_CONFIG } from '../config/site.config.js';
 import { ICONS, escapeHtml, renderBrandNameHtml } from './components/icons.js';
@@ -10,6 +10,17 @@ import { showToast } from './components/Toast.js';
 import { buildXlsxBlob, triggerFileDownload } from './utils/xlsxBuilder.js';
 
 const ALL_SCHOOLS_VALUE = '__ALL__';
+
+// Resolve assets relative to /js/credentials.js so /getCredentials/ and root both resolve cleanly
+const resolveFromRoot = (relPath) => new URL(`../${relPath.replace(/^\.\//, '')}`, import.meta.url).href;
+
+const RESOLVED_CONFIG = {
+  ...SITE_CONFIG,
+  brand: {
+    ...SITE_CONFIG.brand,
+    emblemPath: resolveFromRoot(SITE_CONFIG.brand.emblemPath)
+  }
+};
 
 const EXTRA_ICONS = {
   reset: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>`,
@@ -228,7 +239,7 @@ function renderCredentialsLayout(indexData) {
           <div class="cred-selected-chips" data-selected-chips></div>
 
           <p class="cred-step__hint">
-            Select a KLE school to download student IDs and passwords for all classes (school &amp; class-wise tabs) or specific classes, or pick <strong>All Schools</strong> for school-wise tabs (2 columns only: Student ID &amp; Password).
+            Select a KLE school and click Download directly for all classes, or pick specific class(es) from the dropdown to download only those classes (2 columns only: Student ID &amp; Password).
           </p>
         </div>
       </div>
@@ -330,19 +341,19 @@ async function init() {
   const appRoot = document.getElementById('cred-app-root');
   const footerRoot = document.getElementById('cred-footer-root');
 
-  if (headerRoot) headerRoot.innerHTML = renderNonNavigableHeader(SITE_CONFIG);
-  if (footerRoot) footerRoot.innerHTML = renderFooter(SITE_CONFIG);
+  if (headerRoot) headerRoot.innerHTML = renderNonNavigableHeader(RESOLVED_CONFIG);
+  if (footerRoot) footerRoot.innerHTML = renderFooter(RESOLVED_CONFIG);
 
   // Trigger the 4-second YouTube navbar timeline tooltip after brief settle
-  const tooltipDuration = Number(SITE_CONFIG.header.youtubeTooltip?.durationMs) || 4000;
+  const tooltipDuration = Number(RESOLVED_CONFIG.header.youtubeTooltip?.durationMs) || 4000;
   window.setTimeout(() => showYoutubeTooltip(tooltipDuration), 450);
 
   let indexData;
   let teachersBySlug;
   try {
     const [idxRes, tchRes] = await Promise.all([
-      fetch('./assets/data/credentials-index.json'),
-      fetch('./assets/data/teachers.json')
+      fetch(resolveFromRoot('assets/data/credentials-index.json')),
+      fetch(resolveFromRoot('assets/data/teachers.json'))
     ]);
     if (!idxRes.ok || !tchRes.ok) throw new Error('Unable to load KLE credentials directory.');
     indexData = await idxRes.json();
@@ -367,7 +378,7 @@ async function init() {
 
   async function loadSchoolStudents(slug) {
     if (schoolDataCache.has(slug)) return schoolDataCache.get(slug);
-    const res = await fetch(`./assets/data/schools/${encodeURIComponent(slug)}.json`);
+    const res = await fetch(resolveFromRoot(`assets/data/schools/${encodeURIComponent(slug)}.json`));
     if (!res.ok) throw new Error(`Failed to load student data for ${slug}`);
     const data = await res.json();
     schoolDataCache.set(slug, data);
@@ -376,6 +387,12 @@ async function init() {
 
   /* ========================================================================
      SECTION 1: STUDENT CREDENTIALS CONTROLLER
+     - Selecting a school auto-selects "All Classes" mode (isAllClassesMode = true).
+     - Clicking any specific class automatically DESELECTS "All Classes" and
+       selects ONLY the specific class(es) chosen.
+     - Downloading in "All Classes" mode exports all classes of that school.
+     - Downloading specific selected class(es) exports ONLY those class tabs
+       (no extra "All Classes" tab).
      ======================================================================== */
   const studentSchoolEl = appRoot.querySelector('[data-student-school]');
   const studentResetBtn = appRoot.querySelector('[data-student-reset]');
@@ -388,6 +405,7 @@ async function init() {
   const downloadBtn = appRoot.querySelector('[data-download-students]');
 
   let activeStudentSlug = '';
+  let isAllClassesMode = false;
   let selectedClasses = new Set();
 
   function closeMultiSelect() {
@@ -410,7 +428,8 @@ async function init() {
       closeMultiSelect();
       msText.textContent = 'All Schools — All Classes (School-wise tabs)';
       msText.classList.remove('is-placeholder');
-      chipsHost.innerHTML = `<span class="chip chip--feature-gold">${ICONS.check}<span>All ${indexData.schools.filter((s) => s.studentCount > 0).length} KLE Schools selected (1 tab per school + All Schools tab)</span></span>`;
+      const schoolCount = indexData.schools.filter((s) => s.studentCount > 0).length;
+      chipsHost.innerHTML = `<span class="chip chip--feature-gold">${ICONS.check}<span>All ${schoolCount} KLE Schools selected (downloads school-wise tabs)</span></span>`;
       downloadBtn.disabled = false;
       return;
     }
@@ -419,34 +438,36 @@ async function init() {
     if (!school) return;
     msTrigger.disabled = false;
 
-    const totalCls = school.classes.length;
-    const count = selectedClasses.size;
+    if (isAllClassesMode) {
+      msText.textContent = `All Classes (${school.classes.length} classes — ${school.studentCount.toLocaleString('en-IN')} students)`;
+      msText.classList.remove('is-placeholder');
+      chipsHost.innerHTML = `<span class="chip chip--feature-green">${ICONS.check}<span>All ${school.classes.length} classes auto-selected — click Download or pick specific class(es)</span></span>`;
+      downloadBtn.disabled = false;
+      return;
+    }
 
-    if (count === 0) {
-      msText.textContent = 'Choose one or more classes...';
+    const picked = school.classes.filter((c) => selectedClasses.has(c));
+    if (picked.length === 0) {
+      msText.textContent = 'Choose All Classes or pick one or more classes...';
       msText.classList.add('is-placeholder');
       chipsHost.innerHTML = '';
       downloadBtn.disabled = true;
-    } else if (count === totalCls) {
-      msText.textContent = `All Classes (${totalCls} classes — ${school.studentCount.toLocaleString('en-IN')} students)`;
-      msText.classList.remove('is-placeholder');
-      chipsHost.innerHTML = `<span class="chip chip--feature-green">${ICONS.check}<span>All ${totalCls} classes selected (downloads All Classes + class-wise tabs)</span></span>`;
-      downloadBtn.disabled = false;
-    } else {
-      const picked = school.classes.filter((c) => selectedClasses.has(c));
-      const pickedCount = picked.reduce((sum, c) => sum + (school.classCounts[c] || 0), 0);
-      msText.textContent =
-        picked.length === 1
-          ? `Class ${picked[0]} (${pickedCount} students)`
-          : `${picked.length} classes selected (${pickedCount} students)`;
-      msText.classList.remove('is-placeholder');
-      chipsHost.innerHTML = picked
+      return;
+    }
+
+    const pickedCount = picked.reduce((sum, c) => sum + (school.classCounts[c] || 0), 0);
+    msText.textContent =
+      picked.length === 1
+        ? `Class ${picked[0]} (${pickedCount} students)`
+        : `${picked.length} classes selected (${pickedCount} students)`;
+    msText.classList.remove('is-placeholder');
+    chipsHost.innerHTML =
+      picked
         .slice(0, 12)
         .map((c) => `<span class="chip chip--skill">Class ${escapeHtml(c)} (${school.classCounts[c] || 0})</span>`)
         .join('') +
-        (picked.length > 12 ? `<span class="chip chip--skill">+${picked.length - 12} more</span>` : '');
-      downloadBtn.disabled = false;
-    }
+      (picked.length > 12 ? `<span class="chip chip--skill">+${picked.length - 12} more</span>` : '');
+    downloadBtn.disabled = false;
   }
 
   function renderClassOptions(filterTerm = '') {
@@ -457,15 +478,16 @@ async function init() {
     }
 
     const q = filterTerm.trim().toLowerCase();
-    const allChecked = selectedClasses.size === school.classes.length;
-    const matching = school.classes.filter((c) => !q || c.toLowerCase().includes(q) || `class ${c}`.toLowerCase().includes(q));
+    const matching = school.classes.filter(
+      (c) => !q || c.toLowerCase().includes(q) || `class ${c}`.toLowerCase().includes(q)
+    );
 
     const allRow = !q
       ? `
         <label class="multiselect__option multiselect__option--all">
           <span class="multiselect__option-left">
-            <input type="checkbox" class="multiselect__checkbox" data-ms-all ${allChecked ? 'checked' : ''} />
-            <span>Select All Classes</span>
+            <input type="checkbox" class="multiselect__checkbox" data-ms-all ${isAllClassesMode ? 'checked' : ''} />
+            <span>All Classes (Entire School)</span>
           </span>
           <span class="multiselect__count">${school.studentCount.toLocaleString('en-IN')}</span>
         </label>
@@ -474,7 +496,7 @@ async function init() {
 
     const classRows = matching
       .map((cls) => {
-        const checked = selectedClasses.has(cls);
+        const checked = !isAllClassesMode && selectedClasses.has(cls);
         const cnt = school.classCounts[cls] || 0;
         return `
           <label class="multiselect__option">
@@ -491,23 +513,33 @@ async function init() {
     msList.innerHTML =
       allRow + (classRows || '<div class="teacher-picker__empty">No matching classes found.</div>');
 
+    // Toggle "All Classes" mode
     msList.querySelector('[data-ms-all]')?.addEventListener('change', (e) => {
       if (e.target.checked) {
-        selectedClasses = new Set(school.classes);
+        isAllClassesMode = true;
+        selectedClasses.clear();
       } else {
+        isAllClassesMode = false;
         selectedClasses.clear();
       }
       renderClassOptions(msSearch.value);
       syncStudentSummary();
     });
 
+    // Picking any specific class automatically deselects "All Classes" and toggles only specific classes
     msList.querySelectorAll('[data-ms-class]').forEach((cb) => {
       cb.addEventListener('change', (e) => {
         const cls = e.target.value;
-        if (e.target.checked) selectedClasses.add(cls);
-        else selectedClasses.delete(cls);
-        const allCb = msList.querySelector('[data-ms-all]');
-        if (allCb) allCb.checked = selectedClasses.size === school.classes.length;
+        if (isAllClassesMode) {
+          isAllClassesMode = false;
+          selectedClasses.clear();
+        }
+        if (e.target.checked) {
+          selectedClasses.add(cls);
+        } else {
+          selectedClasses.delete(cls);
+        }
+        renderClassOptions(msSearch.value);
         syncStudentSummary();
       });
     });
@@ -516,16 +548,12 @@ async function init() {
   studentSchoolEl.addEventListener('change', () => {
     activeStudentSlug = studentSchoolEl.value;
     selectedClasses.clear();
+    isAllClassesMode = Boolean(activeStudentSlug && activeStudentSlug !== ALL_SCHOOLS_VALUE);
     msSearch.value = '';
     closeMultiSelect();
 
-    if (activeStudentSlug && activeStudentSlug !== ALL_SCHOOLS_VALUE) {
-      const school = schoolBySlug.get(activeStudentSlug);
-      if (school) {
-        // Default to All Classes selected so teacher can download right away or narrow down
-        selectedClasses = new Set(school.classes);
-        renderClassOptions('');
-      }
+    if (isAllClassesMode) {
+      renderClassOptions('');
     }
     syncStudentSummary();
   });
@@ -545,6 +573,7 @@ async function init() {
   studentResetBtn.addEventListener('click', () => {
     studentSchoolEl.value = '';
     activeStudentSlug = '';
+    isAllClassesMode = false;
     selectedClasses.clear();
     msSearch.value = '';
     closeMultiSelect();
@@ -586,40 +615,47 @@ async function init() {
       } else {
         const schoolMeta = schoolBySlug.get(activeStudentSlug);
         const sData = await loadSchoolStudents(activeStudentSlug);
-        const orderedPicked = schoolMeta.classes.filter((c) => selectedClasses.has(c));
-
-        if (orderedPicked.length === 0) {
-          showToast('Please select at least one class to download.', { variant: 'error' });
-          return;
-        }
 
         let sheets = [];
         let filename = '';
         let totalRows = 0;
 
-        if (orderedPicked.length === 1) {
-          const cls = orderedPicked[0];
-          const rows = (sData.classes[cls] || []).map((p) => [p[0], p[1]]);
-          totalRows = rows.length;
-          sheets = [{ name: `Class ${cls}`, rows }];
-          filename = `${safeFilePart(schoolMeta.name)}_Class_${safeFilePart(cls)}_Student_Credentials.xlsx`;
-        } else {
+        if (isAllClassesMode) {
+          // Direct download (All Classes auto-selected): full school sheet + every class tab
           const combined = [];
           const classSheets = [];
-          for (const cls of orderedPicked) {
+          for (const cls of schoolMeta.classes) {
             const rows = (sData.classes[cls] || []).map((p) => [p[0], p[1]]);
             for (const row of rows) combined.push(row);
             classSheets.push({ name: `Class ${cls}`, rows });
           }
           totalRows = combined.length;
           sheets = [{ name: 'All Classes', rows: combined }, ...classSheets];
-          filename = `${safeFilePart(schoolMeta.name)}_Student_Credentials.xlsx`;
+          filename = `${safeFilePart(schoolMeta.name)}_All_Classes_Student_Credentials.xlsx`;
+        } else {
+          // Specific class(es) selected: export ONLY those exact selected class tab(s) — NO "All Classes" tab
+          const orderedPicked = schoolMeta.classes.filter((c) => selectedClasses.has(c));
+          if (orderedPicked.length === 0) {
+            showToast('Please select All Classes or pick at least one class to download.', { variant: 'error' });
+            return;
+          }
+
+          for (const cls of orderedPicked) {
+            const rows = (sData.classes[cls] || []).map((p) => [p[0], p[1]]);
+            totalRows += rows.length;
+            sheets.push({ name: `Class ${cls}`, rows });
+          }
+
+          filename =
+            orderedPicked.length === 1
+              ? `${safeFilePart(schoolMeta.name)}_Class_${safeFilePart(orderedPicked[0])}_Student_Credentials.xlsx`
+              : `${safeFilePart(schoolMeta.name)}_Selected_Classes_Student_Credentials.xlsx`;
         }
 
         const blob = buildXlsxBlob(sheets);
         triggerFileDownload(blob, filename);
         showToast(
-          `Downloaded ${schoolMeta.name} (${totalRows.toLocaleString('en-IN')} student IDs, 2 columns only: Student ID & Password).`,
+          `Downloaded ${schoolMeta.name} (${sheets.length} ${sheets.length === 1 ? 'tab' : 'tabs'}, ${totalRows.toLocaleString('en-IN')} student IDs).`,
           { variant: 'success' }
         );
       }
@@ -743,7 +779,7 @@ async function init() {
         </button>
 
         <a
-          href="${escapeHtml(SITE_CONFIG.links.adobeExpressLogin)}"
+          href="${escapeHtml(RESOLVED_CONFIG.links.adobeExpressLogin)}"
           class="btn btn--navy btn--rounded"
           target="_blank"
           rel="noopener noreferrer"
