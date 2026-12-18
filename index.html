@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>KLE X Adobe Express for Education | Karnatak Lingayat Education Society</title>
+  <meta name="description" content="Empowering the Karnatak Lingayat Education Society (KLE) community with next-gen digital creativity through Adobe Express for Education." />
+  <meta name="theme-color" content="#7C192E" />
+  <meta name="color-scheme" content="light" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="en_IN" />
+  <meta property="og:url" content="https://aeskills.github.io/KLE/" />
+  <meta property="og:site_name" content="KLE X Adobe Express for Education" />
+  <meta property="og:title" content="KLE X Adobe Express for Education — Karnatak Lingayat Education Society" />
+  <meta property="og:description" content="Empowerment through Education: digital creativity activities, educator CPD training, and certification for the Karnatak Lingayat Education Society (KLE) community." />
+  <meta property="og:image" content="https://aeskills.github.io/KLE/assets/img/og-image.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="KLE — Karnatak Lingayat Education Society X Adobe Express for Education campus creativity portal" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="KLE X Adobe Express for Education — Karnatak Lingayat Education Society" />
+  <meta name="twitter:description" content="Empowering the Karnatak Lingayat Education Society (KLE) community with next-gen digital creativity through Adobe Express for Education." />
+  <meta name="twitter:image" content="https://aeskills.github.io/KLE/assets/img/og-image.jpg" />
+
+  <!-- Favicons & PWA -->
+  <link rel="icon" type="image/svg+xml" href="./assets/img/emblem.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/img/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="./assets/img/favicon-16x16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/img/apple-touch-icon.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+
+  <!-- Google Fonts: Fraunces (Heritage Academic Display Serif) + Outfit (Crisp Humanist UI Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="./css/theme.css" />
+  <link rel="stylesheet" href="./css/components.css" />
+  <link rel="stylesheet" href="./css/app.css" />
+
+  <!--
+    Google Analytics 4 (GA4) Placeholder:
+    Set analytics.ga4MeasurementId in config/site.config.js to enable runtime GA4 injection,
+    or uncomment and add your Measurement ID below:
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-XXXXXXXXXX');
+    </script>
+  -->
+</head>
+<body>
+  <!-- Skip to Main Content -->
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- Initial Splash / Loading Screen -->
+  <div id="app-loader" class="app-loader" role="status" aria-live="polite" aria-label="Loading KLE X Adobe Express for Education">
+    <div class="tricolour-bar app-loader__tricolour" aria-hidden="true"></div>
+    <div class="app-loader__inner">
+      <div class="app-loader__emblem-ring">
+        <img src="./assets/img/emblem.svg" alt="KLE Emblem" class="app-loader__emblem" width="76" height="76" />
+      </div>
+      <p class="app-loader__brand">
+        <span>KLE</span>
+        <span class="brand-x" aria-hidden="true">X</span>
+        <span>Adobe Express for Education</span>
+      </p>
+      <p class="app-loader__society">Karnatak Lingayat Education Society</p>
+      <div class="app-loader__bar" aria-hidden="true">
+        <span class="app-loader__bar-fill"></span>
+      </div>
+      <p class="app-loader__caption">Loading creative workspace...</p>
+    </div>
+  </div>
+
+  <!-- Application Root -->
+  <div id="app-shell" class="app-shell">
+    <div id="header-root"></div>
+    <main id="main-content" class="app-main" tabindex="-1"></main>
+    <div id="footer-root"></div>
+  </div>
+
+  <!-- Modal & Toast Portals -->
+  <div id="modal-root"></div>
+  <div id="toast-root" class="toast-region" aria-live="polite" aria-atomic="false"></div>
+
+  <!-- No-JS Fallback -->
+  <noscript>
+    <div class="noscript-banner">
+      <div class="noscript-banner__card">
+        <img src="./assets/img/emblem.svg" alt="KLE Emblem" width="56" height="56" />
+        <h1>KLE <span style="color:#E85D22">X</span> Adobe Express for Education</h1>
+        <p>Karnatak Lingayat Education Society — JavaScript is required to explore interactive student activities, educator resources, and certificate tools. Please enable JavaScript in your browser and reload this page.</p>
+      </div>
+    </div>
+  </noscript>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+/* ==========================================================================
+   KLE X Adobe Express for Education — Design Tokens (theme.css)
+   Karnatak Lingayat Education Society (KLE) Brand Palette & Typography System
+   Royal Heritage Maroon, Vibrant Saffron, Karnataka Gold & Emerald-Teal
+   over Warm Alabaster Sandstone.
+   ========================================================================== */
+
+:root {
+  /* Primary Brand Identity — KLE Royal Maroon / Deep Crimson */
+  --color-navy-950: #4A0D1B;
+  --color-navy-900: #7C192E;   /* Primary KLE Heritage Maroon */
+  --color-navy-800: #96223A;   /* Elevated Hover Maroon */
+  --color-navy-700: #B02D48;
+  --color-navy-200: #E5C5CC;
+  --color-navy-100: #F6E6E9;
+  --color-navy-50: #FCF3F5;
+
+  /* Signature KLE Saffron & Karnataka Heritage Gold */
+  --color-gold-700: #B54210;
+  --color-gold-600: #C84D18;
+  --color-gold-500: #E85D22;   /* Signature KLE Vibrant Saffron Accent ("X", active pill) */
+  --color-gold-400: #F4B400;   /* Karnataka Heritage Gold highlight */
+  --color-gold-200: #F5D7A4;
+  --color-gold-100: #FEF3DC;
+  --color-gold-50: #FFF9EE;
+
+  /* Warm Alabaster Sandstone Canvas & Crisp Surfaces */
+  --color-cream-200: #EFE5D8;
+  --color-cream-100: #FAF5EE;
+  --color-cream-50: #FFFBF6;
+  --color-surface: #FFFFFF;
+  --color-surface-subtle: #FAF7F3;
+
+  /* Action & Semantic Colours — Deep Academic Emerald-Teal */
+  --color-green-800: #0A4136;
+  --color-green-700: #0D4F42;
+  --color-green-600: #0F6353;  /* Distinct South Indian Emerald-Teal primary activity CTA */
+  --color-green-500: #157A66;
+  --color-green-100: #D7F4EC;
+  --color-green-50: #EFFBF7;
+
+  /* YouTube & Alert Red */
+  --color-red-700: #B91C1C;
+  --color-red-600: #DC2626;
+  --color-red-200: #FECACA;
+  --color-red-50: #FEF2F2;
+
+  /* Ink / Typography Colours — Warm Espresso-Burgundy Ink */
+  --color-text-primary: #7C192E;
+  --color-text-heading: #2B1018;
+  --color-text-body: #4A353B;
+  --color-text-muted: #765B63;
+  --color-text-inverse: #FFFFFF;
+
+  /* Borders & Dividers */
+  --color-border: #E9DDD3;
+  --color-border-warm: #E4D3C5;
+  --color-border-strong: #D4BCAE;
+
+  /* KLE Karnataka Heritage Ribbon Accent Bar (Gold | KLE Saffron | Royal Maroon) */
+  --tricolour-saffron: #F4B400;
+  --tricolour-white: #E85D22;
+  --tricolour-green: #7C192E;
+  --tricolour-gradient: linear-gradient(
+    90deg,
+    #F4B400 0% 30%,
+    #E85D22 30% 62%,
+    #7C192E 62% 100%
+  );
+  --tricolour-height: 5px;
+
+  /* Typography — Prestigious Academic Serif Display + Crisp Humanist Sans UI */
+  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-body: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  --text-xs: 0.75rem;      /* 12px */
+  --text-sm: 0.875rem;     /* 14px */
+  --text-base: 1rem;       /* 16px */
+  --text-lg: 1.125rem;     /* 18px */
+  --text-xl: 1.25rem;      /* 20px */
+  --text-2xl: clamp(1.32rem, 2.2vw, 1.65rem);
+  --text-section: clamp(1.58rem, 3.2vw, 2.45rem);
+  --text-hero: clamp(1.88rem, 4.3vw, 3.45rem);
+
+  /* Layout & Spacing */
+  --container-max: 1180px;
+  --container-pad: clamp(1rem, 3.6vw, 2rem);
+  --section-pad-y: clamp(2.75rem, 5.5vw, 4.5rem);
+  --header-height: 76px;
+
+  /* Architectural Soft Radii */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 15px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  --radius-pill: 9999px;
+
+  /* Warm Maroon-Tinted Elevation Shadows */
+  --shadow-xs: 0 1px 2px rgba(74, 13, 27, 0.05);
+  --shadow-sm: 0 4px 14px rgba(74, 13, 27, 0.07);
+  --shadow-md: 0 12px 30px rgba(74, 13, 27, 0.09), 0 2px 6px rgba(74, 13, 27, 0.04);
+  --shadow-lg: 0 22px 48px rgba(74, 13, 27, 0.16), 0 4px 14px rgba(74, 13, 27, 0.06);
+  --shadow-card-hover: 0 18px 40px rgba(124, 25, 46, 0.14), 0 0 0 1px rgba(232, 93, 34, 0.35);
+  --focus-ring: 0 0 0 3px rgba(232, 93, 34, 0.42);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 160ms;
+  --duration-base: 240ms;
+  --duration-slow: 480ms;
+
+  /* KLE Heritage Doodle Pattern */
+  --doodle-bg-image: url('../assets/img/doodle-pattern.svg');
+  --doodle-bg-size: 260px 260px;
+
+  /* Layer Scale */
+  --z-base: 1;
+  --z-sticky: 40;
+  --z-header: 100;
+  --z-modal: 500;
+  --z-toast: 600;
+  --z-loader: 900;
+}
