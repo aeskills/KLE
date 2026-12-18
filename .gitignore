@@ -1,0 +1,5 @@
+# Keep raw source Excel spreadsheets local-only (only sanitized JSON extracts are deployed)
+assets/img/*.xlsx
+*.xlsx
+.DS_Store
+Thumbs.db
