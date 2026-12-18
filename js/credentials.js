@@ -608,6 +608,13 @@ async function init() {
         const sheets = [{ name: 'All Schools', rows: combinedRows }, ...perSchoolSheets];
         const blob = buildXlsxBlob(sheets);
         triggerFileDownload(blob, 'KLE_All_Schools_Student_Credentials.xlsx');
+        if (typeof window.gtag === 'function') {
+          window.gtag('event', 'credentials_download', {
+            scope: 'all_schools',
+            tab_count: sheets.length,
+            student_count: combinedRows.length
+          });
+        }
         showToast(
           `Downloaded All Schools workbook (${targets.length} school tabs, ${combinedRows.length.toLocaleString('en-IN')} student IDs).`,
           { variant: 'success' }
@@ -654,6 +661,14 @@ async function init() {
 
         const blob = buildXlsxBlob(sheets);
         triggerFileDownload(blob, filename);
+        if (typeof window.gtag === 'function') {
+          window.gtag('event', 'credentials_download', {
+            scope: isAllClassesMode ? 'school_all_classes' : 'school_selected_classes',
+            school_name: schoolMeta.name,
+            tab_count: sheets.length,
+            student_count: totalRows
+          });
+        }
         showToast(
           `Downloaded ${schoolMeta.name} (${sheets.length} ${sheets.length === 1 ? 'tab' : 'tabs'}, ${totalRows.toLocaleString('en-IN')} student IDs).`,
           { variant: 'success' }
@@ -733,6 +748,12 @@ async function init() {
   function showTeacherCredentials(teacher) {
     const school = schoolBySlug.get(activeTeacherSlug);
     const schoolName = school ? school.name : '';
+
+    if (typeof window.gtag === 'function') {
+      window.gtag('event', 'teacher_credentials_lookup', {
+        school_name: schoolName
+      });
+    }
 
     teacherResult.hidden = false;
     teacherResult.innerHTML = `

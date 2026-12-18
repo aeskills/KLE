@@ -34,6 +34,7 @@ function applyBrandColorOverrides(colors) {
 function initOptionalAnalytics(measurementId) {
   const id = String(measurementId || '').trim();
   if (!id || !/^G-[A-Z0-9]+$/i.test(id)) return;
+  if (typeof window.gtag === 'function') return;
 
   const script = document.createElement('script');
   script.async = true;
@@ -46,7 +47,16 @@ function initOptionalAnalytics(measurementId) {
   }
   window.gtag = gtag;
   gtag('js', new Date());
-  gtag('config', id);
+  gtag('config', id, { send_page_view: false });
+}
+
+function trackPageView(route, title) {
+  if (typeof window.gtag !== 'function') return;
+  window.gtag('event', 'page_view', {
+    page_title: title,
+    page_location: window.location.href,
+    page_path: `${window.location.pathname}#${route}`
+  });
 }
 
 function registerServiceWorker() {
@@ -93,6 +103,7 @@ async function bootstrap() {
         ? SITE_CONFIG.routes.titles[route] || SITE_CONFIG.brand.appName
         : SITE_CONFIG.routes.titles.notFound;
       document.title = title;
+      trackPageView(route, title);
     }
   });
 

@@ -484,6 +484,6 @@ export const SITE_CONFIG = {
 
   // Analytics Configuration (empty string = disabled)
   analytics: {
-    ga4MeasurementId: ''
+    ga4MeasurementId: 'G-6492V4JWVG'
   }
 };
