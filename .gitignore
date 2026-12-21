@@ -1,5 +1,7 @@
-# Keep raw source Excel spreadsheets local-only (only sanitized JSON extracts are deployed)
+# Keep raw source Excel spreadsheets & sample files local-only
 assets/img/*.xlsx
+assets/Creative_Activity_Certificate_*.png
+assets/kle_Student_Activities.pdf
 *.xlsx
 .DS_Store
 Thumbs.db

@@ -92,8 +92,8 @@ export const SITE_CONFIG = {
   // Video URLs (leave empty string "" to render the "Tutorial video coming soon" placeholder)
   // Supports YouTube URLs (watch / youtu.be / embed), Google Drive share links, or direct .mp4/.webm URLs
   videos: {
-    studentLogin: '',
-    activity1: '',
+    studentLogin: 'https://www.youtube.com/watch?v=y7da9oY5HbE',
+    activity1: 'https://youtu.be/yo18LrVT1jk',
     activity2: '',
     activity3: '',
     educatorSignup: '',
@@ -155,6 +155,13 @@ export const SITE_CONFIG = {
       title: 'How to Login',
       videoBadge: 'Must Watch',
       videoKey: 'studentLogin',
+      poster: './assets/img/how-to-login-thumb.jpg',
+      posterAlt: 'KLE student signing in to Adobe Express on a laptop in a sunlit school classroom',
+      durationBadge: 'Quick Guide • 2 min',
+      overlayTitle: 'Fast Adobe Express Login Guide',
+      overlaySubtext:
+        'Watch how to sign in with your KLE Student ID (@kle.aeedu.in), explore tools, and share your project links.',
+      overlayTags: ['KLE Student ID', 'Mobile & Desktop', 'Step-by-Step'],
       placeholderTitle: 'Tutorial video coming soon',
       placeholderSubtext: 'A quick step-by-step KLE student sign-in walkthrough will appear here shortly.',
       cardHeading: 'Sign in to Adobe Express in under two minutes using your school Student ID.',
@@ -169,12 +176,12 @@ export const SITE_CONFIG = {
       titleHighlight: 'Participation',
       titleSuffix: 'Certificate',
       intro:
-        'Calling all KLE students and teachers! Explore hands-on digital creativity with Adobe Express by crafting stories, generating original visuals, and animating characters with your own voice.',
+        'Hello, KLE students and teachers! Every classroom is full of stories, ideas and imagination. Now it\'s your turn to bring them to life using Adobe Express. Presented for schools of the Karnatak Lingayat Education Society (KLE).',
       infoChip:
-        'Complete all 3 activities below and submit your work to earn your participation certificate',
+        'To get your certificate, complete all 3 activities below and submit your work',
       detailsForm: {
         title: 'KLE X Adobe Express for Education: Student Details',
-        subtitle: 'Enter your details carefully — these will appear on your participation certificate.',
+        subtitle: 'Please enter your name correctly, as it will appear on your certificate.',
         fields: {
           studentName: {
             label: 'Name of the Student',
@@ -182,13 +189,13 @@ export const SITE_CONFIG = {
             required: true
           },
           schoolName: {
-            label: 'Name of the School',
+            label: 'Name of the School (KLE school or institution)',
             placeholder: 'e.g., KLE School, Belagavi / Hubballi / Bengaluru',
             required: true
           },
           studentClass: {
-            label: 'Class',
-            placeholder: 'Select your class',
+            label: 'Grade / Class',
+            placeholder: 'Select your grade / class',
             required: true
           },
           section: {
@@ -236,7 +243,7 @@ export const SITE_CONFIG = {
     'Class 12'
   ],
 
-  // Student Activities List
+  // Student Activities List (updated from KLE Student Activities PDF)
   activities: [
     {
       id: 'activity-1',
@@ -249,22 +256,46 @@ export const SITE_CONFIG = {
         'Digital design'
       ],
       description:
-        'Design a fun 4-to-5 panel comic strip showing a memorable school moment, friendship, teamwork, or a small positive choice that makes a big difference in your KLE school community.',
-      ideasHeading: 'Story Ideas',
+        'Imagine you are a comic book author! Think of a short story, create your own characters, and type your story into the Adobe Express Comic Strip maker. Add fun dialogues and bright pictures to bring it to life.',
+      ideasHeading: 'Story ideas (pick one or write your own)',
       ideas: [
-        'One small choice: noticing a running water fountain in the school corridor and turning it into a campus water-saving club.',
-        'The morning assembly surprise: helping a nervous new classmate feel welcome on their very first day at our KLE school.',
-        'Rainy day science fair: when the power flickers during our project showcase and teamwork saves the demonstration.',
-        'The mystery of the missing library bookmark that leads two friends across the school garden and art room.',
-        'Zero-waste tiffin challenge: how our class turned lunch break into an eco-friendly celebration.',
-        'Kannada Rajyotsava cultural practice: turning a stage-fright moment into the loudest cheer of the day.',
-        'Kindness relay: one student shares crayons in art period and starts a chain of helpful deeds across every classroom.',
-        'The school eco-garden journal: following a tiny sapling from monsoon planting day to its first blooming flower.'
+        {
+          title: 'The water saver',
+          text: 'A student at a KLE school notices a tap left running in the school washroom every day. She puts up reminder posters, and soon the whole school starts saving water.'
+        },
+        {
+          title: 'Clean classroom challenge',
+          text: 'A KLE class is always messy after lunch. The students make a game out of cleaning up, and their classroom wins the cleanest class award.'
+        },
+        {
+          title: 'The new student',
+          text: 'A new student joins the class and feels shy and alone. One kind classmate invites him to play, and soon he has a group of friends.'
+        },
+        {
+          title: 'The science fair surprise',
+          text: "A team's volcano model stops working on the day of the science fair. They work together, fix it just in time, and learn what went wrong."
+        },
+        {
+          title: 'Plant a tree day',
+          text: 'A group of friends plant a small tree in the school garden. They take turns watering it, and years later it gives shade to new students.'
+        },
+        {
+          title: 'Road safety hero',
+          text: 'A girl teaches her little brother how to cross the road safely: stop, look both ways, and use the zebra crossing.'
+        },
+        {
+          title: 'Kannada Rajyotsava celebration',
+          text: 'A class prepares for Kannada Rajyotsava at school. They make flags, learn a song and share stories about Karnataka, and the whole school celebrates together.'
+        },
+        {
+          title: "A raindrop's journey (for teachers)",
+          text: 'Explain the water cycle as a comic. A raindrop called Drip falls from a cloud, flows into a river, warms up in the sun, and rises back into the sky.'
+        }
       ],
       demoImage: './assets/img/demo-comic-strip.jpg',
-      demoAlt: 'Sample 5-panel educational comic strip demonstrating how one kind choice inspires classmates across a school campus',
-      demoCaption: 'Demo: 5-Panel Comic Strip — "One Choice Makes a Difference"',
-      ctaLabel: 'Click here to Make a Comic Strip on Adobe Express',
+      demoAlt: 'Sample 5-panel educational comic strip demonstrating how one positive choice inspires classmates across a KLE school campus',
+      demoCaption: 'Demo: Comic Strip',
+      ctaLabel: 'Click here to make your Comic Strip on Adobe Express',
       ctaUrl: 'https://www.adobe.com/express/create/comic-strip',
       videoKey: 'activity1',
       videoButtonLabel: 'Watch Video Guide',
@@ -273,8 +304,8 @@ export const SITE_CONFIG = {
       inputLabel: 'Paste Your Activity 1: Make a Comic Strip Adobe Express Link',
       inputPlaceholder: 'https://new.express.adobe.com/...',
       acceptedLinksHint:
-        'Accepted links: https://go.adobe.com/..., https://new.express.adobe.com/..., or https://express.adobe.com/...',
-      linkRegex: '^https:\\/\\/(go\\.adobe\\.com|new\\.express\\.adobe\\.com|express\\.adobe\\.com)\\/\\S+$'
+        'Accepted links must start with: https://express.adobe.com/, https://new.express.adobe.com/, or https://go.adobe.com/',
+      linkRegex: '^https:\\/\\/(express\\.adobe\\.com|new\\.express\\.adobe\\.com|go\\.adobe\\.com)\\/\\S+$'
     },
     {
       id: 'activity-2',
@@ -287,22 +318,46 @@ export const SITE_CONFIG = {
         'Visual design'
       ],
       description:
-        'Use classroom-safe Generative AI in Adobe Express to turn descriptive sentences into original artwork. Experiment with lighting, art styles, and vivid details to bring your imagination to life.',
-      ideasHeading: 'Prompt Ideas',
+        'Think of a place, an idea or a moment you would love to see as a picture. Go to the Adobe Express homepage and click Generate image. Describe your picture in words: who or what is in it, where it is, and what style you want. Not happy with the result? Add more details and try again!',
+      ideasHeading: 'Prompt ideas (pick one or write your own)',
       ideas: [
-        'My dream KLE school building surrounded by flowering trees, solar-powered glass domes, and an open-air reading courtyard in warm golden morning sunlight, storybook illustration style.',
-        'Classroom of the future with holographic planet models, collaborative wooden desks, indoor plants, and bright sunlight streaming through arched windows, detailed digital art.',
-        'A peaceful misty morning in the Western Ghats with emerald hills, waterfalls, fluttering butterflies, and a wooden nature observation deck, soft watercolour painting.',
-        'A vibrant school science and robotics exhibition hall filled with eco-friendly inventions, colourful posters, and glowing paper lanterns, crisp editorial illustration.',
-        'A magical floating library shaped like an open banyan tree with cosy reading nooks, glowing fireflies, and starry twilight skies, whimsical concept art.',
-        'Festive school courtyard decorated with marigold garlands, colourful rangoli patterns, and warm clay lamps celebrating harvest season, joyful illustrated art style.',
-        'An underwater marine biology classroom inside a crystal dome where curious sea turtles and coral reefs glow softly outside the windows, cinematic illustration.',
-        'A clean green future city in Karnataka with bicycle skyways, vertical rooftop gardens, electric buses, and sunlit heritage arches, bright architectural artwork.'
+        {
+          title: 'My dream KLE school',
+          text: 'A colourful school building with a rooftop garden, a big library with bean bags, and children playing in a sunny playground, cartoon style.'
+        },
+        {
+          title: 'Classroom of the future',
+          text: 'A bright classroom in the year 2050, with floating screens, friendly robot helpers and students working together, 3D cartoon style.'
+        },
+        {
+          title: 'Solar system',
+          text: 'The eight planets of the solar system lined up around a glowing sun, with stars and a small rocket flying past, bright and fun.'
+        },
+        {
+          title: 'Rainy day',
+          text: 'Children in colourful raincoats jumping in puddles on a rainy street, paper boats floating in the water, watercolour style.'
+        },
+        {
+          title: 'Forest friends',
+          text: 'A deer, a rabbit, an owl and a squirrel having a picnic in a green forest clearing, soft and cute storybook style.'
+        },
+        {
+          title: 'Busy market',
+          text: 'A busy outdoor market with fruit and vegetable stalls, people shopping, and bright umbrellas over the shops, warm morning light.'
+        },
+        {
+          title: 'Dasara celebration',
+          text: 'Families celebrating Dasara with decorated streets, a festive procession, lamps and colourful clothes, joyful and festive, cartoon style.'
+        },
+        {
+          title: 'Festival celebration',
+          text: 'Families celebrating a festival together at night, with lights, music, colourful clothes and fireworks in the sky, joyful and festive.'
+        }
       ],
       demoImage: './assets/img/demo-generated-image.jpg',
       demoAlt: 'Sample gallery of four imaginative landscape illustrations created with text-to-image prompts',
-      demoCaption: 'Demo: Generated Image Gallery — Imaginative Campus & Nature Scenes',
-      ctaLabel: 'Click here to Generate an Image on Adobe Express',
+      demoCaption: 'Demo: Generated Images',
+      ctaLabel: 'Click here to generate your image on Adobe Express',
       ctaUrl: 'https://new.express.adobe.com/home/features/generate-image',
       videoKey: 'activity2',
       videoButtonLabel: 'Watch Video Guide',
@@ -311,8 +366,8 @@ export const SITE_CONFIG = {
       inputLabel: 'Paste Your Activity 2: Generate an Image Adobe Express Link',
       inputPlaceholder: 'https://new.express.adobe.com/...',
       acceptedLinksHint:
-        'Accepted links: https://go.adobe.com/..., https://new.express.adobe.com/..., or https://express.adobe.com/...',
-      linkRegex: '^https:\\/\\/(go\\.adobe\\.com|new\\.express\\.adobe\\.com|express\\.adobe\\.com)\\/\\S+$'
+        'Accepted links must start with: https://express.adobe.com/, https://new.express.adobe.com/, or https://go.adobe.com/',
+      linkRegex: '^https:\\/\\/(express\\.adobe\\.com|new\\.express\\.adobe\\.com|go\\.adobe\\.com)\\/\\S+$'
     },
     {
       id: 'activity-3',
@@ -325,23 +380,47 @@ export const SITE_CONFIG = {
         'Digital storytelling'
       ],
       description:
-        'Choose an expressive character, pick a fun background, and record a short 20-to-30 second voice message. Adobe Express automatically brings your character to life with synced motion and speech.',
-      ideasHeading: 'Script Ideas',
+        'Pick a cartoon character and give it your voice! Write a short script, record it in your own voice, and watch your character speak. Keep it under 30 seconds, and speak slowly and clearly.',
+      ideasHeading: 'Script ideas (pick one or write your own)',
       ideas: [
-        'Save Water Every Day: "Namaskara friends! Did you know one dripping water line can waste buckets every single day? Let us pledge at our KLE school to close every nozzle tightly and protect every precious drop!"',
-        'Plant a Tree, Grow Tomorrow: "Hello everyone! One sapling we plant during the monsoon gives shade, cool breeze, and homes for birds for decades. Let us each adopt a tree and care for it together!"',
-        'Digital Kindness Matters: "Hi classmates! Being kind online is just as important as being kind in the corridor. Before you post or comment, pause and ask — is it helpful, honest, and respectful?"',
-        'My Favourite Science Wonder: "Welcome to my mini science minute! Ever wondered how rainbows appear after a shower? Sunlight bends through tiny rain droplets and splits into seven dazzling colours!"',
-        'Zero-Plastic School Pledge: "Greetings from our eco-club! Bring a reusable steel bottle and cloth bag to school every day. Small daily habits keep our campus, lakes, and neighbourhood sparkling clean!"',
-        'Celebrate Reading Together: "Hey book lovers! Even ten minutes of reading a story before bedtime boosts vocabulary, sparks fresh ideas, and takes you anywhere in the universe without leaving your desk!"',
-        'Healthy Habits, Happy Mind: "Good morning friends! Drink plenty of water, stretch between study sessions, eat colourful fruits, and get a restful sleep — a healthy routine powers super creativity!"',
-        'Thank You, Teachers: "Hello everyone! Today I want to celebrate our wonderful KLE teachers who patiently guide our curiosity, encourage every question, and help us shine with confidence!"'
+        {
+          title: 'Save water',
+          text: 'Hello friends! I am Riya. Did you know that a running tap wastes many litres of water every minute? Always close the tap while brushing your teeth, and fix any leaking tap at home. Every drop counts!'
+        },
+        {
+          title: 'Plant a tree',
+          text: "Hi! I am Arjun. Last month I planted a small tree outside my house. Trees give us clean air, shade and a home for birds. This year, let's all plant one tree each!"
+        },
+        {
+          title: 'Healthy eating',
+          text: 'Hello everyone! I am Meera. I used to eat chips every day, but now I eat fruits and vegetables too. They give me energy to play and study. Try adding one fruit to your lunchbox today!'
+        },
+        {
+          title: 'Road safety',
+          text: 'Hi! I am Kabir. Before crossing the road, I always stop, look left, look right, and look left again. I use the zebra crossing and never run across. Stay safe on the road!'
+        },
+        {
+          title: 'My favourite book',
+          text: 'Hello! I am Sara, and I love reading. My favourite book is ___ because ___. Reading takes me to new places without leaving my room. What is your favourite book?'
+        },
+        {
+          title: 'Say no to plastic',
+          text: 'Hi friends! I am Aman. Plastic bags take hundreds of years to break down. I carry a cloth bag when I go shopping with my family. Will you do the same?'
+        },
+        {
+          title: "Teacher's welcome (for teachers)",
+          text: "Good morning, class! I am ___, your ___ teacher. This year we will learn, explore and create amazing things together. Remember, there are no silly questions. Let's have a great year!"
+        },
+        {
+          title: 'Introduce yourself',
+          text: 'Hello! My name is ___ and I study in Class ___ at a KLE school. My favourite subject is ___. In my free time I love to ___. When I grow up, I want to be a ___!'
+        }
       ],
       demoImage: './assets/img/demo-animate-character.jpg',
-      demoAlt: 'Sample animated character demonstration thumbnail showing a cheerful character speaking against a nature scene with a play badge',
-      demoCaption: 'Demo: Animate a Character — Voice-Synced Educational Clip',
+      demoAlt: 'Sample animated character demonstration thumbnail showing a cheerful student character speaking with sound waves and a play badge',
+      demoCaption: 'Demo: Animate a Character',
       demoHasPlayOverlay: false,
-      ctaLabel: 'Click here to Animate a Character on Adobe Express',
+      ctaLabel: 'Click here to animate your character on Adobe Express',
       ctaUrl: 'https://new.express.adobe.com/home/tools/animate-from-audio',
       videoKey: 'activity3',
       videoButtonLabel: 'Watch Video Guide',
@@ -350,8 +429,8 @@ export const SITE_CONFIG = {
       inputLabel: 'Paste Your Activity 3: Animate a Character Adobe Express Link',
       inputPlaceholder: 'https://new.express.adobe.com/...',
       acceptedLinksHint:
-        'Accepted links: https://go.adobe.com/..., https://new.express.adobe.com/..., or https://express.adobe.com/...',
-      linkRegex: '^https:\\/\\/(go\\.adobe\\.com|new\\.express\\.adobe\\.com|express\\.adobe\\.com)\\/\\S+$'
+        'Accepted links must start with: https://express.adobe.com/, https://new.express.adobe.com/, or https://go.adobe.com/',
+      linkRegex: '^https:\\/\\/(express\\.adobe\\.com|new\\.express\\.adobe\\.com|go\\.adobe\\.com)\\/\\S+$'
     }
   ],
 
@@ -391,7 +470,7 @@ export const SITE_CONFIG = {
         'Build digital creativity skills and earn official CPD recognition designed specifically for KLE educators.',
       thumbnail: './assets/img/cpd-portal-thumb.png',
       thumbnailAlt: 'Preview of the KLE Teacher Training and CPD learning portal interface',
-      thumbnailBadge: 'For KLE Teachers',
+      cardBadge: 'FOR KLE TEACHERS',
       cardHeading: 'Elevate your teaching practice at KLE with structured, certified CPD learning.',
       cardParagraph:
         'Join the KLE CPD Foundation Programme to integrate Adobe Express seamlessly into everyday teaching through guided lessons, interactive digital pedagogy, formative assessments, and applied classroom design projects.',
@@ -473,11 +552,11 @@ export const SITE_CONFIG = {
   // Submission & Certificate Service Settings
   submission: {
     // Switch between "mock" (offline localStorage) and "appsscript" (Google Apps Script backend)
-    SUBMISSION_SOURCE: 'mock',
+    SUBMISSION_SOURCE: 'appsscript',
     storageKey: 'kle_adobe_express_progress_v1',
     minCooldownMs: 1200,
-    // TODO: Set your deployed Google Apps Script Web App URL when switching SUBMISSION_SOURCE to "appsscript"
-    appsScriptEndpoint: '',
+    appsScriptEndpoint:
+      'https://script.google.com/macros/s/AKfycbwL3egzcpvNnZMjgllMhaKnlLtT4qqgvv67WblZobwWrWDDRB4u8BEnJaG8C4M0cAsU/exec',
     // TODO: Set your certificate generator API endpoint or template configuration when ready
     certificateEndpoint: ''
   },

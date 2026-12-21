@@ -3,7 +3,7 @@
  * Caches app shell assets only. Never caches submission requests or third-party API calls.
  */
 
-const CACHE_NAME = 'kle-adobe-express-shell-v8';
+const CACHE_NAME = 'kle-adobe-express-shell-v16';
 
 const APP_SHELL_ASSETS = [
   './',
@@ -38,8 +38,13 @@ const APP_SHELL_ASSETS = [
   './js/services/submissionService.js',
   './js/services/adapters/mockAdapter.js',
   './js/services/adapters/appsScriptAdapter.js',
+  './js/utils/certificatePng.js',
   './assets/img/emblem.svg',
-  './assets/img/doodle-pattern.svg'
+  './assets/img/doodle-pattern.svg',
+  './assets/img/certificate-template.png',
+  './assets/img/how-to-login-thumb.jpg',
+  './assets/img/cpd-portal-thumb.png',
+  './assets/img/cpd-certificate-thumb.png'
 ];
 
 self.addEventListener('install', (event) => {

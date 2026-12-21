@@ -1,6 +1,6 @@
 /**
  * Offline Mock Submission Adapter (localStorage backed).
- * Allows the entire KLE student activity & progress flow to work offline.
+ * Mirrors the exact 10-column KLE Google Sheet student tracking state offline.
  */
 
 let memoryStore = null;
@@ -14,7 +14,8 @@ function defaultState() {
       section: '',
       consent: true
     },
-    submissions: {}
+    submissions: {},
+    certificateDownloaded: false
   };
 }
 
@@ -25,7 +26,8 @@ function readRaw(storageKey) {
     const parsed = JSON.parse(raw);
     return {
       details: { ...defaultState().details, ...(parsed.details || {}) },
-      submissions: parsed.submissions && typeof parsed.submissions === 'object' ? parsed.submissions : {}
+      submissions: parsed.submissions && typeof parsed.submissions === 'object' ? parsed.submissions : {},
+      certificateDownloaded: Boolean(parsed.certificateDownloaded)
     };
   } catch {
     return memoryStore || defaultState();
@@ -66,7 +68,6 @@ export function createMockAdapter(config) {
     },
 
     async submitActivity(record) {
-      // Brief simulated latency so loading states and aria-live announcements feel natural
       await new Promise((resolve) => window.setTimeout(resolve, 260));
 
       const current = readRaw(storageKey);
@@ -74,7 +75,7 @@ export function createMockAdapter(config) {
         ...record,
         adapter: 'mock',
         submittedAt: new Date().toISOString(),
-        submissionId: `KLE-${Date.now().toString(36).toUpperCase()}`
+        submissionId: record.submissionId || `KLE-${Date.now().toString(36).toUpperCase()}`
       };
 
       const next = {
@@ -88,7 +89,8 @@ export function createMockAdapter(config) {
         submissions: {
           ...current.submissions,
           [record.activityId]: savedRecord
-        }
+        },
+        certificateDownloaded: Boolean(current.certificateDownloaded)
       };
 
       writeRaw(storageKey, next);
@@ -97,6 +99,31 @@ export function createMockAdapter(config) {
         record: savedRecord,
         progress: next
       };
+    },
+
+    async markCertificateDownloaded(details) {
+      const current = readRaw(storageKey);
+      const next = {
+        ...current,
+        details: {
+          ...current.details,
+          ...(details || {})
+        },
+        certificateDownloaded: true
+      };
+      writeRaw(storageKey, next);
+      return { ok: true, progress: next };
+    },
+
+    async resetProgress() {
+      const empty = defaultState();
+      memoryStore = empty;
+      try {
+        window.localStorage.removeItem(storageKey);
+      } catch {
+        // Ignore storage restrictions
+      }
+      return empty;
     }
   };
 }

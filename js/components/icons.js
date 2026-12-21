@@ -59,6 +59,8 @@ export const ICONS = {
 
   award: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>`,
 
+  download: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>`,
+
   close: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`,
 
   googlePlay: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.61 1.814 13.793 12 3.61 22.186a1.55 1.55 0 0 1-.61-1.24V3.054c0-.49.23-.94.61-1.24Zm11.24 11.24 2.55 2.55-11.29 6.4c-.34.19-.72.24-1.08.16l9.82-9.11Zm3.67-3.67 2.52 1.43c.72.41.72 1.97 0 2.38l-2.52 1.43-2.6-2.62 2.6-2.62ZM5.03 1.84c.36-.08.74-.03 1.08.16l11.29 6.4-2.55 2.55-9.82-9.11Z"/></svg>`,

@@ -10,6 +10,7 @@ export function renderContentCard({
   thumbnailAlt,
   thumbnailBadge = '',
   cardBadge = '',
+  cardBadgeVariant = 'gold',
   heading,
   paragraph,
   chips = [],
@@ -21,8 +22,9 @@ export function renderContentCard({
     ? `<div class="content-card__thumb-badge">${renderChip({ text: thumbnailBadge, variant: 'demo' })}</div>`
     : '';
 
+  const badgeIconHtml = cardBadgeVariant === 'gold' ? ICONS.sparkle : '';
   const cardBadgeHtml = cardBadge
-    ? `<span class="section-pill section-pill--gold">${ICONS.sparkle}<span>${escapeHtml(cardBadge)}</span></span>`
+    ? `<span class="section-pill section-pill--${escapeHtml(cardBadgeVariant)}">${badgeIconHtml}<span>${escapeHtml(cardBadge)}</span></span>`
     : '';
 
   const chipsHtml = chips

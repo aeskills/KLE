@@ -9,7 +9,7 @@
 import { ICONS, escapeHtml } from '../components/icons.js';
 import { renderHeroCarousel, mountHeroCarousel } from '../components/HeroCarousel.js';
 import { renderSectionHeading } from '../components/SectionHeading.js';
-import { renderVideoSlot } from '../components/VideoSlot.js';
+import { renderVideoSlot, mountVideoSlots } from '../components/VideoSlot.js';
 import { renderChip } from '../components/Chip.js';
 import { renderStudentDetailsForm, mountStudentDetailsForm } from '../components/StudentDetailsForm.js';
 import { renderActivityCard } from '../components/ActivityCard.js';
@@ -23,8 +23,11 @@ import {
   saveStudentDetails,
   submitActivity,
   validateActivityLink,
-  generateCertificate
+  generateCertificate,
+  markCertificateDownloaded,
+  resetProgress
 } from '../services/submissionService.js';
+import { renderCertificatePng, downloadPngBlob } from '../utils/certificatePng.js';
 
 export async function renderStudentView(rootEl, config) {
   const progress = await getProgress(config);
@@ -62,6 +65,12 @@ export async function renderStudentView(rootEl, config) {
             ${renderVideoSlot({
               url: config.videos[loginCfg.videoKey] || '',
               badge: loginCfg.videoBadge,
+              poster: loginCfg.poster || '',
+              posterAlt: loginCfg.posterAlt || '',
+              durationBadge: loginCfg.durationBadge || '',
+              overlayTitle: loginCfg.overlayTitle || '',
+              overlaySubtext: loginCfg.overlaySubtext || '',
+              overlayTags: loginCfg.overlayTags || [],
               title: loginCfg.placeholderTitle,
               subtext: loginCfg.placeholderSubtext,
               iframeTitle: 'KLE Student Login Tutorial Video'
@@ -103,7 +112,9 @@ export async function renderStudentView(rootEl, config) {
           </div>
 
           <!-- 3a. Student Details Form Card -->
-          ${renderStudentDetailsForm({ config, savedDetails: progress.details })}
+          <div data-details-host>
+            ${renderStudentDetailsForm({ config, savedDetails: progress.details })}
+          </div>
 
           <!-- 3b. Three Activity Cards -->
           <div class="activities-list" data-activities-list>
@@ -147,17 +158,45 @@ export async function renderStudentView(rootEl, config) {
 
   // Mount interactive subcomponents
   const destroyHero = mountHeroCarousel(rootEl, config);
+  mountVideoSlots(rootEl);
   mountAppDownload(rootEl, config);
   mountIdeasLists(rootEl);
 
   let currentProgress = progress;
 
-  const detailsApi = mountStudentDetailsForm(rootEl, {
-    onChange: (details) => {
-      currentProgress = { ...currentProgress, details };
-      saveStudentDetails(details, config);
+  const bindDetailsForm = () =>
+    mountStudentDetailsForm(rootEl, {
+      onChange: (details) => {
+        currentProgress = { ...currentProgress, details };
+        saveStudentDetails(details, config);
+      }
+    });
+
+  let detailsApi = bindDetailsForm();
+
+  const resetFormAndActivitiesUi = async () => {
+    currentProgress = await resetProgress(config);
+
+    const detailsHost = rootEl.querySelector('[data-details-host]');
+    if (detailsHost) {
+      detailsHost.innerHTML = renderStudentDetailsForm({
+        config,
+        savedDetails: currentProgress.details
+      });
+      detailsApi = bindDetailsForm();
     }
-  });
+
+    const activitiesHost = rootEl.querySelector('[data-activities-list]');
+    if (activitiesHost) {
+      activitiesHost.innerHTML = config.activities
+        .map((activity) => renderActivityCard({ activity, submission: null }))
+        .join('');
+      mountIdeasLists(activitiesHost);
+      wireActivityCardInteractions(activitiesHost);
+    }
+
+    refreshProgressFooter();
+  };
 
   const refreshProgressFooter = () => {
     const host = rootEl.querySelector('[data-progress-host]');
@@ -233,22 +272,41 @@ export async function renderStudentView(rootEl, config) {
       });
     });
 
-    // Submission Form
+    // Submission Form with live paste / input / blur prefix validation
     scopeEl.querySelectorAll('[data-activity-form]').forEach((form) => {
       const activityId = form.getAttribute('data-activity-form');
       const input = form.querySelector('input[name="submissionLink"]');
       const errorEl = form.querySelector(`#error-${activityId}`);
       const submitBtn = form.querySelector('[data-submit-btn]');
 
-      input?.addEventListener('input', () => {
-        if (input.classList.contains('is-invalid')) {
-          const check = validateActivityLink(activityId, input.value, config);
-          if (check.valid) {
-            input.classList.remove('is-invalid');
-            if (errorEl) errorEl.textContent = '';
-          }
+      const runLiveLinkCheck = () => {
+        if (!input) return;
+        const val = input.value.trim();
+        if (!val) {
+          input.classList.remove('is-invalid', 'is-valid');
+          input.setAttribute('aria-invalid', 'false');
+          if (errorEl) errorEl.textContent = '';
+          return;
         }
+        const check = validateActivityLink(activityId, val, config);
+        if (check.valid) {
+          input.classList.remove('is-invalid');
+          input.classList.add('is-valid');
+          input.setAttribute('aria-invalid', 'false');
+          if (errorEl) errorEl.textContent = '';
+        } else {
+          input.classList.remove('is-valid');
+          input.classList.add('is-invalid');
+          input.setAttribute('aria-invalid', 'true');
+          if (errorEl) errorEl.textContent = check.message;
+        }
+      };
+
+      input?.addEventListener('paste', () => {
+        window.setTimeout(runLiveLinkCheck, 0);
       });
+      input?.addEventListener('input', runLiveLinkCheck);
+      input?.addEventListener('blur', runLiveLinkCheck);
 
       form.addEventListener('submit', async (event) => {
         event.preventDefault();
@@ -353,61 +411,92 @@ export async function renderStudentView(rootEl, config) {
         return;
       }
 
+      // Capture completed details & submitted links BEFORE resetting the form
+      const capturedDetails = { ...detailsValidation.values };
+      const capturedSubmissions = { ...currentProgress.submissions };
+
       certBtn.disabled = true;
       const originalHtml = certBtn.innerHTML;
       certBtn.innerHTML = `<span class="spinner" aria-hidden="true"></span><span>Preparing Certificate...</span>`;
 
       try {
-        const cert = await generateCertificate(
-          detailsValidation.values,
-          currentProgress.submissions,
-          config
-        );
+        const cert = await generateCertificate(capturedDetails, capturedSubmissions, config);
+        const pngResult = await renderCertificatePng({
+          student: cert.student,
+          school: cert.school,
+          studentClass: cert.studentClass,
+          section: cert.section,
+          issuedAt: cert.issuedAt,
+          certificateId: cert.certificateId,
+          emblemPath: config.brand.emblemPath,
+          societyFullName: cert.societyFullName
+        });
 
-        const classLine = cert.section
-          ? `${cert.studentClass} — Section ${cert.section}`
-          : cert.studentClass;
+        // Immediately reset form & activities so portal is ready for a new student response
+        // regardless of whether the user downloads the certificate PNG or closes the modal.
+        await resetFormAndActivitiesUi();
+
+        const safeName = String(cert.student || 'Student')
+          .replace(/[^a-zA-Z0-9]+/g, '_')
+          .replace(/^_+|_+$/g, '');
+        const pngFilename = `Creative_Activity_Certificate_${safeName || 'Student'}.png`;
+
+        let markedDownloaded = false;
 
         openModal({
-          title: 'KLE Participation Certificate Preview',
-          triggerEl: certBtn,
+          title: 'KLE Participation Certificate',
           bodyHtml: `
-            <div class="cert-preview">
-              <img src="${escapeHtml(config.brand.emblemPath)}" alt="${escapeHtml(config.brand.emblemAlt)}" width="58" height="58" />
-              <span class="section-pill section-pill--gold">CERTIFICATE OF PARTICIPATION</span>
-              <p class="cert-preview__meta">This certifies that</p>
-              <h3 class="cert-preview__name">${escapeHtml(cert.student)}</h3>
+            <div class="cert-preview cert-preview--png">
+              <img
+                src="${pngResult.dataUrl}"
+                alt="KLE X Adobe Express for Education Participation Certificate for ${escapeHtml(cert.student)}"
+                class="cert-preview__img"
+              />
               <p class="cert-preview__meta">
-                of <strong>${escapeHtml(cert.school)}</strong> (${escapeHtml(classLine)})
+                Congratulations, <strong>${escapeHtml(cert.student)}</strong>! Download your official certificate in PNG format below.
               </p>
-              <p class="cert-preview__meta">
-                has successfully completed all ${cert.activitiesCompleted} guided digital creativity activities under
-                <strong>${escapeHtml(cert.programName)}</strong>.
-              </p>
-              <p class="cert-preview__meta">
-                Issued on ${escapeHtml(cert.issuedAt)} &bull; Ref: <code>${escapeHtml(cert.certificateId)}</code>
-              </p>
-              <div class="cert-preview__notice">
-                <strong>Offline Preview Mode:</strong> Your official downloadable PDF certificate template will connect here once the backend certificate endpoint is configured in <code>config/site.config.js</code>.
-              </div>
-              <div style="margin-top: 0.5rem;">
-                <button type="button" class="btn btn--navy" data-print-cert>
-                  <span>Print Certificate Preview</span>
+              <div class="cert-preview__actions">
+                <button type="button" class="btn btn--navy" data-download-cert-png>
+                  ${ICONS.download}
+                  <span>Download Certificate (PNG)</span>
                 </button>
               </div>
             </div>
           `,
           onMount: (dialog) => {
-            dialog.querySelector('[data-print-cert]')?.addEventListener('click', () => {
-              window.print();
+            const dlBtn = dialog.querySelector('[data-download-cert-png]');
+            dlBtn?.addEventListener('click', async () => {
+              downloadPngBlob(pngResult.blob, pngResult.dataUrl, pngFilename);
+
+              if (!markedDownloaded) {
+                markedDownloaded = true;
+                dlBtn.disabled = true;
+                dlBtn.innerHTML = `<span class="spinner" aria-hidden="true"></span><span>Saving Download Status...</span>`;
+                try {
+                  await markCertificateDownloaded(capturedDetails, capturedSubmissions, config);
+                  dlBtn.innerHTML = `${ICONS.check}<span>Downloaded (PNG) — Download Again</span>`;
+                  showToast('Certificate downloaded as PNG!', { variant: 'success' });
+                } catch {
+                  markedDownloaded = false;
+                  dlBtn.innerHTML = `${ICONS.download}<span>Download Certificate (PNG)</span>`;
+                  showToast('PNG downloaded! Could not sync download status to sheet right now.', {
+                    variant: 'warning'
+                  });
+                } finally {
+                  dlBtn.disabled = false;
+                }
+              } else {
+                showToast('Certificate PNG downloaded again!', { variant: 'success' });
+              }
             });
           }
         });
 
-        showToast('Participation Certificate preview ready!', { variant: 'success' });
+        showToast('Certificate ready! The form has been reset for the next student.', {
+          variant: 'success'
+        });
       } catch (err) {
         showToast(err?.message || 'Unable to generate certificate yet.', { variant: 'error' });
-      } finally {
         certBtn.disabled = false;
         certBtn.innerHTML = originalHtml;
       }

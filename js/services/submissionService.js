@@ -1,14 +1,23 @@
 /**
  * Submission & Certificate Service.
- * Orchestrates validation, duplicate/abuse protection, adapter selection
- * ("mock" vs "appsscript"), progress tracking, and stubbed certificate generation.
+ * Orchestrates strict A1/A2/A3 Adobe Express prefix validation, duplicate/abuse guards,
+ * adapter selection ("mock" vs "appsscript" 10-column Google Sheet), progress tracking,
+ * and certificate download status syncing.
  */
 import { SITE_CONFIG } from '../../config/site.config.js';
 import { createMockAdapter } from './adapters/mockAdapter.js';
 import { createAppsScriptAdapter } from './adapters/appsScriptAdapter.js';
 
+export const ALLOWED_LINK_PREFIXES = [
+  'https://express.adobe.com/',
+  'https://new.express.adobe.com/',
+  'https://go.adobe.com/'
+];
+
+const STRICT_ADOBE_LINK_REGEX =
+  /^https:\/\/(express\.adobe\.com|new\.express\.adobe\.com|go\.adobe\.com)\/\S+$/i;
+
 const inFlightActivities = new Set();
-let lastSubmitTimestamp = 0;
 
 function getAdapter(config = SITE_CONFIG) {
   const source = String(config.submission.SUBMISSION_SOURCE || 'mock').toLowerCase();
@@ -25,23 +34,29 @@ function normalizeUrl(raw) {
 export function validateActivityLink(activityId, rawLink, config = SITE_CONFIG) {
   const link = String(rawLink || '').trim();
   if (!link) {
-    return { valid: false, message: 'Please paste your Adobe Express project link before submitting.' };
+    return {
+      valid: false,
+      message: 'Please paste your Adobe Express project link before submitting.'
+    };
   }
 
-  if (link.length > 500) {
-    return { valid: false, message: 'The submitted URL is unusually long. Please check and paste the share link again.' };
+  if (/\s/.test(link)) {
+    return {
+      valid: false,
+      message: 'Link cannot contain spaces. Paste only your Adobe Express project URL.'
+    };
   }
 
+  const lower = link.toLowerCase();
+  const hasAllowedPrefix = ALLOWED_LINK_PREFIXES.some((prefix) => lower.startsWith(prefix));
   const activity = config.activities.find((item) => item.id === activityId);
-  const pattern = activity?.linkRegex
-    ? new RegExp(activity.linkRegex, 'i')
-    : /^https:\/\/(go\.adobe\.com|new\.express\.adobe\.com|express\.adobe\.com)\/\S+$/i;
+  const pattern = activity?.linkRegex ? new RegExp(activity.linkRegex, 'i') : STRICT_ADOBE_LINK_REGEX;
 
-  if (!pattern.test(link)) {
+  if (!hasAllowedPrefix || !pattern.test(link)) {
     return {
       valid: false,
       message:
-        'Invalid link format. Use a link starting with https://go.adobe.com/, https://new.express.adobe.com/, or https://express.adobe.com/.'
+        'Invalid link. Link must start with https://new.express.adobe.com/, https://express.adobe.com/, or https://go.adobe.com/.'
     };
   }
 
@@ -77,39 +92,14 @@ export async function submitActivity(
     throw new Error(linkCheck.message);
   }
 
-  // Client-side abuse / double-click cooldown guard
-  const now = Date.now();
-  const minCooldown = Number(config.submission.minCooldownMs) || 1200;
   if (inFlightActivities.has(activityId)) {
     throw new Error('Submission is already in progress for this activity.');
   }
-  if (now - lastSubmitTimestamp < minCooldown) {
-    throw new Error('Please wait a moment before submitting again.');
-  }
 
   const adapter = getAdapter(config);
-  const existing = await adapter.getProgress();
-
-  // Prevent re-submitting a locked activity
-  if (existing.submissions?.[activityId]?.link) {
-    throw new Error('This activity has already been submitted.');
-  }
-
-  // Duplicate URL check across different activities
-  const normalizedTarget = linkCheck.normalized.toLowerCase();
-  const duplicateEntry = Object.values(existing.submissions || {}).find(
-    (entry) => entry?.link && normalizeUrl(entry.link).toLowerCase() === normalizedTarget
-  );
-  if (duplicateEntry) {
-    throw new Error(
-      'This exact Adobe Express link was already submitted for another activity. Please submit a unique creation for each activity.'
-    );
-  }
-
   const activityMeta = config.activities.find((item) => item.id === activityId);
 
   inFlightActivities.add(activityId);
-  lastSubmitTimestamp = now;
 
   try {
     return await adapter.submitActivity({
@@ -128,11 +118,9 @@ export async function submitActivity(
 }
 
 /**
- * Participation Certificate Generator (Stubbed).
- *
- * TODO: Connect this function to your real KLE Certificate Generator backend
- * (e.g., Google Apps Script PDF generator, Slides template merge, or Cloud Function)
- * using config.submission.certificateEndpoint.
+ * Participation Certificate Builder.
+ * Prepares certificate data WITHOUT marking "Certificate Downloaded" = "Yes" yet;
+ * Sheet Column J stays "No" until markCertificateDownloaded() runs upon actual PNG download.
  */
 export async function generateCertificate(details, submissions, config = SITE_CONFIG) {
   const totalRequired = config.activities.length;
@@ -146,27 +134,52 @@ export async function generateCertificate(details, submissions, config = SITE_CO
     throw new Error('Please ensure your student name, school, class, and consent are completed.');
   }
 
-  // Simulate async verification
-  await new Promise((resolve) => window.setTimeout(resolve, 260));
-
   const issuedAt = new Date().toLocaleDateString('en-IN', {
-    day: '2-digit',
+    day: 'numeric',
     month: 'long',
     year: 'numeric'
   });
 
-  // TODO: Replace stubbed object with real signed PDF download URL from certificateEndpoint
   return {
-    status: 'stub_preview',
+    status: 'ready_png',
     certificateId: `KLE-CERT-${Date.now().toString(36).toUpperCase()}`,
     student: details.student,
     school: details.school,
     studentClass: details.class,
     section: details.section || '',
     community: config.brand.communityName,
+    societyFullName: config.brand.societyFullName || 'Karnatak Lingayat Education Society',
     programName: config.brand.appName,
     issuedAt,
     activitiesCompleted: submittedIds.length,
     downloadUrl: config.submission.certificateEndpoint || ''
+  };
+}
+
+/**
+ * Records "Certificate Downloaded" = "Yes" in Google Sheets (Column J) once the
+ * student clicks the PNG download button.
+ */
+export async function markCertificateDownloaded(details, submissions, config = SITE_CONFIG) {
+  const adapter = getAdapter(config);
+  if (typeof adapter.markCertificateDownloaded === 'function') {
+    return adapter.markCertificateDownloaded(details, submissions);
+  }
+  return { ok: true };
+}
+
+/**
+ * Resets local student details and submitted activity cards so the form is
+ * immediately ready for the next student response.
+ */
+export async function resetProgress(config = SITE_CONFIG) {
+  const adapter = getAdapter(config);
+  if (typeof adapter.resetProgress === 'function') {
+    return adapter.resetProgress();
+  }
+  return {
+    details: { student: '', school: '', class: '', section: '', consent: true },
+    submissions: {},
+    certificateDownloaded: false
   };
 }

@@ -103,45 +103,48 @@ In [`config/site.config.js`](./config/site.config.js):
 By default, `SITE_CONFIG.submission.SUBMISSION_SOURCE` is set to `"mock"`, which persists student details and activity progress in `localStorage` so the portal works completely offline.
 
 ### Step A: Create the Tracking Google Sheet
-Create a Google Sheet with Row 1 column headers in this exact order:
+Create a Google Sheet with Row 1 column headers in this exact 10-column order (automatically created by `apps-script/Code.gs` if the sheet is blank):
 
 | Column | Header |
 | --- | --- |
 | A | `Timestamp` |
-| B | `Submission ID` |
-| C | `Community` |
-| D | `Student Name` |
-| E | `School Name` |
-| F | `Class` |
-| G | `Section` |
-| H | `Certificate Consent` |
-| I | `Activity ID` |
-| J | `Activity Title` |
-| K | `Adobe Express Link` |
-| L | `Client User Agent` |
-| M | `Certificate Issued At` |
+| B | `Name of the Student` |
+| C | `Name of the School` |
+| D | `Grade / Class` |
+| E | `Section` |
+| F | `Activity 1: Comic Strip Link` |
+| G | `Activity 2: Generated Image Link` |
+| H | `Activity 3: Animated Character Link` |
+| I | `Agreed for Certificate` |
+| J | `Certificate Downloaded` |
 
 ### Step B: Deploy the Apps Script Web App
-Open **Extensions → Apps Script** in your Google Sheet and implement `doPost(e)` to parse the incoming JSON payload sent as `text/plain;charset=utf-8`:
+1. Open **Extensions → Apps Script** in your Google Sheet.
+2. Paste the ready-made script from [`apps-script/Code.gs`](./apps-script/Code.gs) into `Code.gs` and save.
+   - Each student is tracked on a single row (`Name + School + Grade / Class + Section` upsert) as they submit Activity 1, Activity 2, Activity 3, and click **Get Certificate** (which updates Column J `Certificate Downloaded` to `Yes`).
+   - Validates all submitted links server-side against the required prefixes (`https://express.adobe.com/`, `https://new.express.adobe.com/`, `https://go.adobe.com/`).
+3. Click **Deploy → New deployment → Web app** (`Execute as: Me`, `Who has access: Anyone`) and copy the `/exec` URL.
+
+Example POST payload sent as `text/plain;charset=utf-8`:
 
 ```json
 {
+  "action": "submit_activity",
   "submissionId": "KLE-M1A2B3C4",
-  "timestamp": "2026-12-18T09:00:00.000Z",
-  "community": "KLE",
-  "student": "Ananya Kulkarni",
-  "school": "KLE School, Hubballi",
-  "class": "Class 8",
+  "timestamp": "2026-12-21T08:00:00.000Z",
+  "studentName": "Ananya Kulkarni",
+  "schoolName": "KLE School, Belagavi",
+  "gradeClass": "Class 8",
   "section": "A",
-  "consent": true,
   "activityId": "activity-1",
-  "activityTitle": "Make a Comic Strip",
   "link": "https://new.express.adobe.com/published/urn:aaid:sc:example",
-  "userAgent": "Mozilla/5.0 ..."
+  "activity1Link": "https://new.express.adobe.com/published/urn:aaid:sc:example",
+  "activity2Link": "",
+  "activity3Link": "",
+  "agreedForCertificate": "Yes",
+  "certificateDownloaded": "No"
 }
 ```
-
-Deploy as **Web App** (`Execute as: Me`, `Who has access: Anyone`) and return JSON `{ "ok": true, "submissionId": data.submissionId }`.
 
 ### Step C: Enable in Config
 In [`config/site.config.js`](./config/site.config.js):

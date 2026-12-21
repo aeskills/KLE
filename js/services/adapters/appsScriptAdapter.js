@@ -1,39 +1,20 @@
 /**
- * Google Apps Script Submission Adapter (Stubbed — Ready for Production Endpoint).
+ * Google Apps Script Submission Adapter (aligned to KLE's exact 10-column Google Sheet).
  *
- * TODO: Deploy a Google Apps Script Web App bound to your KLE Tracking Sheet and
- * set config.submission.appsScriptEndpoint + config.submission.SUBMISSION_SOURCE = "appsscript".
+ * Deploy apps-script/Code.gs in your Google Sheet (Extensions -> Apps Script -> Deploy -> Web app),
+ * then set config.submission.appsScriptEndpoint and config.submission.SUBMISSION_SOURCE = "appsscript".
  *
- * Expected POST Payload (JSON sent as text/plain;charset=utf-8 to avoid CORS preflight):
- * {
- *   "submissionId": "KLE-...",
- *   "timestamp": "2026-01-15T10:30:00.000Z",
- *   "community": "KLE",
- *   "student": "Student Full Name",
- *   "school": "KLE School, City",
- *   "class": "Class 8",
- *   "section": "A",
- *   "consent": true,
- *   "activityId": "activity-1",
- *   "activityTitle": "Make a Comic Strip",
- *   "link": "https://new.express.adobe.com/...",
- *   "userAgent": "Mozilla/5.0 ..."
- * }
- *
- * Recommended Google Sheet Columns (Row 1 headers):
+ * Exact Google Sheet Columns (Row 1 headers):
  * A: Timestamp
- * B: Submission ID
- * C: Community
- * D: Student Name
- * E: School Name
- * F: Class
- * G: Section
- * H: Certificate Consent
- * I: Activity ID
- * J: Activity Title
- * K: Adobe Express Link
- * L: Client User Agent
- * M: Certificate Issued At (optional, updated by certificate workflow)
+ * B: Name of the Student
+ * C: Name of the School
+ * D: Grade / Class
+ * E: Section
+ * F: Activity 1: Comic Strip Link
+ * G: Activity 2: Generated Image Link
+ * H: Activity 3: Animated Character Link
+ * I: Agreed for Certificate
+ * J: Certificate Downloaded
  */
 
 import { createMockAdapter } from './mockAdapter.js';
@@ -42,9 +23,41 @@ export function createAppsScriptAdapter(config) {
   const localCache = createMockAdapter(config);
   const endpoint = (config.submission.appsScriptEndpoint || '').trim();
 
+  async function postPayload(payload) {
+    if (!endpoint) {
+      throw new Error(
+        'Apps Script endpoint is not configured yet. Set config.submission.appsScriptEndpoint or switch SUBMISSION_SOURCE to "mock".'
+      );
+    }
+
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'text/plain;charset=utf-8'
+      },
+      body: JSON.stringify(payload)
+    });
+
+    if (!response.ok) {
+      throw new Error(`Submission server returned HTTP ${response.status}. Please try again.`);
+    }
+
+    let body = null;
+    try {
+      body = await response.json();
+    } catch {
+      body = { ok: true };
+    }
+
+    if (body && body.ok === false) {
+      throw new Error(body.error || 'Submission was rejected by the server.');
+    }
+
+    return body || { ok: true };
+  }
+
   return {
     async getProgress() {
-      // Progress is mirrored in browser storage for instant restore across refreshes
       return localCache.getProgress();
     },
 
@@ -53,62 +66,65 @@ export function createAppsScriptAdapter(config) {
     },
 
     async submitActivity(record) {
-      if (!endpoint) {
-        throw new Error(
-          'Apps Script endpoint is not configured yet. Set config.submission.appsScriptEndpoint or switch SUBMISSION_SOURCE to "mock".'
-        );
-      }
-
+      const existing = await localCache.getProgress();
       const submissionId = `KLE-${Date.now().toString(36).toUpperCase()}`;
+
       const payload = {
+        action: 'submit_activity',
         submissionId,
         timestamp: new Date().toISOString(),
-        community: config.brand.communityName,
-        student: record.student,
-        school: record.school,
-        class: record.class,
+        studentName: record.student,
+        schoolName: record.school,
+        gradeClass: record.class,
         section: record.section || '',
-        consent: Boolean(record.consent),
         activityId: record.activityId,
-        activityTitle: record.activityTitle || record.activityId,
         link: record.link,
-        userAgent: navigator.userAgent
+        activity1Link:
+          record.activityId === 'activity-1'
+            ? record.link
+            : existing.submissions?.['activity-1']?.link || '',
+        activity2Link:
+          record.activityId === 'activity-2'
+            ? record.link
+            : existing.submissions?.['activity-2']?.link || '',
+        activity3Link:
+          record.activityId === 'activity-3'
+            ? record.link
+            : existing.submissions?.['activity-3']?.link || '',
+        agreedForCertificate: record.consent ? 'Yes' : 'No',
+        certificateDownloaded: existing.certificateDownloaded ? 'Yes' : 'No'
       };
 
-      // TODO: Confirm response schema returned by your Apps Script doPost(e) handler.
-      // Expected response: { "ok": true, "submissionId": "..." }
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'text/plain;charset=utf-8'
-        },
-        body: JSON.stringify(payload)
-      });
+      const body = await postPayload(payload);
 
-      if (!response.ok) {
-        throw new Error(`Submission server returned HTTP ${response.status}. Please try again.`);
-      }
-
-      let body = null;
-      try {
-        body = await response.json();
-      } catch {
-        // Some Apps Script deployments return plain text OK
-        body = { ok: true };
-      }
-
-      if (body && body.ok === false) {
-        throw new Error(body.error || 'Submission was rejected by the server.');
-      }
-
-      // Mirror verified submission into browser storage so UI locks cleanly across reloads
-      const cached = await localCache.submitActivity({
+      return localCache.submitActivity({
         ...record,
         submissionId: body?.submissionId || submissionId,
         adapter: 'appsscript'
       });
+    },
 
-      return cached;
+    async markCertificateDownloaded(details, submissions) {
+      const payload = {
+        action: 'certificate_downloaded',
+        timestamp: new Date().toISOString(),
+        studentName: details.student,
+        schoolName: details.school,
+        gradeClass: details.class,
+        section: details.section || '',
+        activity1Link: submissions?.['activity-1']?.link || '',
+        activity2Link: submissions?.['activity-2']?.link || '',
+        activity3Link: submissions?.['activity-3']?.link || '',
+        agreedForCertificate: details.consent ? 'Yes' : 'No',
+        certificateDownloaded: 'Yes'
+      };
+
+      await postPayload(payload);
+      return { ok: true };
+    },
+
+    async resetProgress() {
+      return localCache.resetProgress();
     }
   };
 }

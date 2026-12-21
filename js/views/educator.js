@@ -3,9 +3,9 @@
  * Sections in exact order:
  * 1. Hero (HeroCarousel — Educator variant)
  * 2. How to Sign Up (VideoSlot + Sign Up Document & Sign In CTAs)
- * 3. Teacher Training / CPD (Clickable ContentCard)
- * 4. CPD Quick Certificate Guide (Clickable ContentCard)
- * 5. Download the App (Educator variant)
+ * 3. CPD Quick Certificate Guide (Clickable ContentCard)
+ * 4. Teacher Training / CPD (Clickable ContentCard)
+ * 5. Download the App / QR Section (Educator variant)
  */
 import { ICONS, escapeHtml } from '../components/icons.js';
 import { renderHeroCarousel, mountHeroCarousel } from '../components/HeroCarousel.js';
@@ -70,32 +70,8 @@ export async function renderEducatorView(rootEl, config) {
         </div>
       </section>
 
-      <!-- 3. Teacher Training / CPD Section -->
-      <section class="section section--surface" id="teacher-training" aria-labelledby="teacher-training-heading">
-        <div class="container">
-          <div class="section-heading">
-            <span class="section-pill">${escapeHtml(cpdCfg.pill)}</span>
-            <h2 id="teacher-training-heading" class="section-heading__title">${escapeHtml(cpdCfg.title)}</h2>
-            <p class="section-heading__subtitle">${escapeHtml(cpdCfg.subtitle)}</p>
-          </div>
-
-          ${renderContentCard({
-            href: config.links[cpdCfg.hrefKey],
-            thumbnail: cpdCfg.thumbnail,
-            thumbnailAlt: cpdCfg.thumbnailAlt,
-            thumbnailBadge: cpdCfg.thumbnailBadge,
-            heading: cpdCfg.cardHeading,
-            paragraph: cpdCfg.cardParagraph,
-            chips: cpdCfg.chips,
-            chipVariant: 'feature-green',
-            buttonLabel: cpdCfg.buttonLabel,
-            buttonVariant: cpdCfg.buttonVariant
-          })}
-        </div>
-      </section>
-
-      <!-- 4. CPD Quick Certificate Guide Section -->
-      <section class="section" id="cpd-quick-certificate" aria-labelledby="cpd-quick-cert-heading">
+      <!-- 3. CPD Quick Certificate Guide Section -->
+      <section class="section section--surface" id="cpd-quick-certificate" aria-labelledby="cpd-quick-cert-heading">
         <div class="container">
           <div class="section-heading">
             <span class="section-pill section-pill--gold">${escapeHtml(quickCfg.pill)}</span>
@@ -108,12 +84,39 @@ export async function renderEducatorView(rootEl, config) {
             thumbnail: quickCfg.thumbnail,
             thumbnailAlt: quickCfg.thumbnailAlt,
             cardBadge: quickCfg.cardBadge,
+            cardBadgeVariant: 'gold',
             heading: quickCfg.cardHeading,
             paragraph: quickCfg.cardParagraph,
             chips: quickCfg.chips,
             chipVariant: 'feature-gold',
             buttonLabel: quickCfg.buttonLabel,
             buttonVariant: quickCfg.buttonVariant
+          })}
+        </div>
+      </section>
+
+      <!-- 4. Teacher Training / CPD Section -->
+      <section class="section" id="teacher-training" aria-labelledby="teacher-training-heading">
+        <div class="container">
+          <div class="section-heading">
+            <span class="section-pill">${escapeHtml(cpdCfg.pill)}</span>
+            <h2 id="teacher-training-heading" class="section-heading__title">${escapeHtml(cpdCfg.title)}</h2>
+            <p class="section-heading__subtitle">${escapeHtml(cpdCfg.subtitle)}</p>
+          </div>
+
+          ${renderContentCard({
+            href: config.links[cpdCfg.hrefKey],
+            thumbnail: cpdCfg.thumbnail,
+            thumbnailAlt: cpdCfg.thumbnailAlt,
+            thumbnailBadge: cpdCfg.thumbnailBadge || '',
+            cardBadge: cpdCfg.cardBadge || '',
+            cardBadgeVariant: 'green',
+            heading: cpdCfg.cardHeading,
+            paragraph: cpdCfg.cardParagraph,
+            chips: cpdCfg.chips,
+            chipVariant: 'feature-green',
+            buttonLabel: cpdCfg.buttonLabel,
+            buttonVariant: cpdCfg.buttonVariant
           })}
         </div>
       </section>

@@ -1,5 +1,5 @@
 /**
- * Scrollable Ideas Panel with numbered items, Copy buttons,
+ * Scrollable Ideas Panel with numbered items, bold idea titles, Copy buttons,
  * and custom up/down scroll arrow controls.
  */
 import { ICONS, escapeHtml } from './icons.js';
@@ -25,25 +25,33 @@ async function copyTextToClipboard(text) {
 
 export function renderIdeasList({ id, heading, ideas }) {
   const listItems = ideas
-    .map(
-      (idea, index) => `
+    .map((idea, index) => {
+      const isObj = idea && typeof idea === 'object';
+      const title = isObj ? idea.title : '';
+      const text = isObj ? idea.text : String(idea || '');
+      const copyPayload = text;
+      const bodyHtml = title
+        ? `<strong class="ideas-panel__item-title">${escapeHtml(title)}:</strong> ${escapeHtml(text)}`
+        : escapeHtml(text);
+
+      return `
         <li class="ideas-panel__item">
           <div class="ideas-panel__item-left">
             <span class="ideas-panel__num" aria-hidden="true">${index + 1}</span>
-            <p class="ideas-panel__text">${escapeHtml(idea)}</p>
+            <p class="ideas-panel__text">${bodyHtml}</p>
           </div>
           <button
             type="button"
             class="ideas-panel__copy"
-            data-copy-idea="${escapeHtml(idea)}"
-            aria-label="Copy idea ${index + 1}"
+            data-copy-idea="${escapeHtml(copyPayload)}"
+            aria-label="Copy idea ${index + 1}${title ? `: ${escapeHtml(title)}` : ''}"
           >
             ${ICONS.copy}
             <span>Copy</span>
           </button>
         </li>
-      `
-    )
+      `;
+    })
     .join('');
 
   return `
